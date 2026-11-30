@@ -6,3 +6,5 @@ data/raw/*
 !data/raw/.gitkeep
 .vscode/
 .DS_Store
+PROJECT_CONTEXT.md
+discussions.md
