@@ -7,10 +7,10 @@ import scrapy
 
 class PromotionItem(scrapy.Item):
     title = scrapy.Field()
-    category = scrapy.Field()      # ex: Free Bet, Cashback, Acca Boost, Other
+    category = scrapy.Field()      
     summary = scrapy.Field()
     url = scrapy.Field()
-    is_free_bet = scrapy.Field()   # True si le titre ou résumé mentionne "free bet"
+    is_free_bet = scrapy.Field()   
 
 
 class FootballMatchItem(scrapy.Item):
