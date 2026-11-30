@@ -32,7 +32,7 @@ RETRY_TIMES = 3 # Les API distantes peuvent avoir des micro-coupures, donc on r√
 #COOKIES_ENABLED = False
 
 # Disable Telnet Console (enabled by default)
-#TELNETCONSOLE_ENABLED = False
+TELNETCONSOLE_ENABLED = False
 
 # Override the default request headers:
 #DEFAULT_REQUEST_HEADERS = {
@@ -60,9 +60,9 @@ RETRY_TIMES = 3 # Les API distantes peuvent avoir des micro-coupures, donc on r√
 
 # Configure item pipelines
 # See https://docs.scrapy.org/en/latest/topics/item-pipeline.html
-#ITEM_PIPELINES = {
-#    "primebet_crawler.pipelines.PrimebetCrawlerPipeline": 300,
-#}
+ITEM_PIPELINES = {
+    "primebet_crawler.pipelines.PrimebetContextPipeline": 300,
+}
 
 # Enable and configure the AutoThrottle extension (disabled by default)
 # See https://docs.scrapy.org/en/latest/topics/autothrottle.html

@@ -1,0 +1,656 @@
+{
+  "metadata": {
+    "scraped_at_utc": "2026-11-30T18:00:23.953688+00:00",
+    "status": "live",
+    "counts": {
+      "promotions": 6,
+      "football_matches": 46,
+      "casino_games": 13
+    }
+  },
+  "promotions": [
+    {
+      "title": "WELCOME BONUS",
+      "category": "Welcome",
+      "summary": "Description:Register on PRIMEBET and get a 100% bonus on your first deposit.How do you get this bonus?1.Register on PRIMEBET2.Do a deposit of at least 0.5 USD3.Wager the Bonus amount 5 times within 30days.4.Get your bonus and play!Attribution Criteria:1.The bonus is capped at 100 USD.2.The bonus must be used within 30 days starting from the time it was awarded. The bonus is canceled after the expiry period of 30 days.3.The bonus applies only to sports betting. Virtual games, crash games, aviator and Jackpot are excluded. 4.The bonus amount must be wagered five times to get the bonus.Usage Criteria: 1.Minimum stake: 0.5 USD2.Minimum number selections: 53.Minimum odds per selection: 1.44.Type of event: LIVE and PRE MATCHThis offer cannot be combined with other promotions or special offers like accumulator bonus. The bonus amount wagered is deducted from your potential winnings.The bet is not eligible for Cashout.",
+      "url": "https://primebet.co.zw/promotions",
+      "is_free_bet": false
+    },
+    {
+      "title": "ACCUMULATOR BONUS",
+      "category": "Other",
+      "summary": "DescriptionYour potential winnings will be automatically multiplied by the corresponding Bonus percentage. Take a look at our table to find out how quickly the bonus increases with each event you add.Attribution Criteria:1. Minimum number of events: 52. Minimum odds per selection: 1.53. Your stake is deducted before applying the bonus percentage4. The bonus applies only to sports betting. Virtual games, casinos and Jackpot are excluded. DescriptionYour potential winnings will be automatically multiplied by the corresponding Bonus percentage. Take a look at our table to find out how quickly the bonus increases with each event you add.Attribution Criteria:1. Minimum number of events: 52. Minimum odds per selection: 1.53. Your stake is deducted before applying the bonus percentage4. The bonus applies only to sports betting. Virtual games, casinos and Jackpot are excluded. Number of eventsBonus Percentage510615720825930103511401245135014551560166517701875198020852190229523 OR MORE100",
+      "url": "https://primebet.co.zw/promotions",
+      "is_free_bet": false
+    },
+    {
+      "title": "CASHOUT",
+      "category": "Other",
+      "summary": "DescriptionCASHOUT is a feature that gives maximum flexibility to your sports bets. This allows you to secure the winnings of a bet that will likely win or minimize the losses of a bet that will likely lose.Cashout Eligibility Criteria1.Minimum stake : 1 USD2.Minimum number of events: 23.Type of event: LIVE and PRE MATCH 4.The bonus applies only to sports betting. Virtual games, casinos and Jackpot are excluded. 5.Cashout availability to be checked on each event.How to Cashout1.Check if cashout is available for the market you are selecting. It is indicated by a dollar $ sign.2.Place a bet that satisfies all cashout eligibility criteria3.Go to your bets and check cashout availability indicated by a dollar $ sign. 4.Click on the dollar sign5.Click on « CASH OUT » to accept the offer or « CANCEL » to refuse it.6.If you accept the offer, the status of your bet will change to « CASH OUT » and the cashed out amount will be credited to your winnings account.",
+      "url": "https://primebet.co.zw/promotions",
+      "is_free_bet": false
+    },
+    {
+      "title": "Friday Bonus",
+      "category": "Free Bet",
+      "summary": "DescriptionBet from 1 USD every Friday and receive the same amount as FREEBET capped at 100 USD. The more you bet the more you receive!.Attribution Criteria:1.Minimum stake: 1 USD2.Minimum number of selections: 33.Minimum odds per selection: 1.44.The bonus is capped at 100 USD5.Day of bet: Friday6.Type of event: LIVE and PRE MATCH7.You can only get a single bonus per day. 8.The bonus applies only to sports betting. Virtual games, crash games, aviator and Jackpot are excluded.9.The bonus must be used within 5 days starting from the date it was awarded. The bonus is canceled after the expiry period of 5 days.Usage Criteria: 1.Minimum stake: 0.5 USD2.Minimum number of selections: 53.Minimum odds per selection: 1.44.Type of event: LIVE and PRE MATCH5.Type of ticket: Multiple This offer cannot be combined with other promotions or special offers like accumulator bonus.The bonus amount wagered is deducted from your potential winnings.The bet is not eligible for Cashout.",
+      "url": "https://primebet.co.zw/promotions",
+      "is_free_bet": true
+    },
+    {
+      "title": "REFERRAL BONUS",
+      "category": "Free Bet",
+      "summary": "Description:Receive 100% bonus per referred friend!You want to earn Free Bets by making PRIMEBET known? Refer PRIMEBET to your friends and each time they register and make their first deposit you receive a free bet equivalent to 100% of their first deposit, capped at 100 USD.How do you get this bonus?1.Register on PRIMEBET2.Do a deposit of at least 0.5 USD3.Click on the <<Refer and Earn>> menu. The different social networks are displayed.4.Select the social network through which you want to invite your friend or copy the link you want to share with them.5.Your friend registers on PRIMEBET and makes his first deposit from 0.5 USD6.You instantly receive your free bet!Attribution Criteria:1.The bonus is capped at 2,500 USD.2.The bonus must be used within 30 days starting from the date it was awarded. The bonus is canceled after the expiry period of 30 days .3.The bonus applies only to sports betting. Virtual games, casinos and Jackpot are excluded. 4.You can only get 5 referral bonuses per month.Usage Criteria: 1.Minimum stake: 0.5 USD2.Minimum number selections: 53.Minimum odds per selection: 1.44.Type of event: LIVE and PRE MATCH5.Type of ticket: MultipleThis offer cannot be combined with other promotions or special offers like accumulator bonus.The stake is deducted from your potential winnings.The bet is not eligible for Cashout.",
+      "url": "https://primebet.co.zw/promotions",
+      "is_free_bet": true
+    },
+    {
+      "title": "CASHBACK",
+      "category": "Free Bet",
+      "summary": "DescriptionCASHBACK is a bonus that rewards lost bets if the bettor loses a single event in his bet. This allows the bettor to recover part or all of their stake.Bet from 1 USD on a multiple with at least 5 events and get a percentage of your stake as Freebet.The table below shows the percentage of winnings received as a bonus depending on the number of selections.Minimum number of eventsMaximum number of events% stake510501115751630100How do you get this bonus?1.Connect to your PRIMEBET account2.Place multiple bets with at least five events3.Wait for settlement of all the events on your bet4.Check your bonus notifications. If you lose only one selection out of any eligible bet, you get a cashback(percentage of your stake as freebet).Attribution Criteria:1.The bonus is a percentage of your stake.2.Minimum Stake: 0.5 USD2.Minimum number of selections: 53.Minimum odds per selection: 1.44.Maximum number of losses in a bet: 15.Type of event: LIVE and PRE MATCH6.Type of ticket: Multiple 7.You can only get one CASH BACK per day. 8.The bonus applies only to sports betting. Virtual games, casinos and Jackpot are excluded. 9.The bonus must be used within 30 days starting from the date it was awarded. The bonus is canceled after the expiry period of 30 daysUsage Criteria: 1.Minimum stake: 0.5 USD2.Minimum number of selections: 53.Minimum odds per selection: 1.44.Type of event: LIVE and PRE MATCH5.Type of ticket: Multiple This offer cannot be combined with other promotions or special offers like accumulator bonus.The stake is deducted from your potential winnings.The bet is not eligible for Cashout.",
+      "url": "https://primebet.co.zw/promotions",
+      "is_free_bet": true
+    }
+  ],
+  "football_matches": [
+    {
+      "competition": "Premier League",
+      "home_team": "Coventry City",
+      "away_team": "Ipswich Town",
+      "kickoff_time": "2026-12-01T20:00:00+00:00",
+      "odds": {
+        "1": 2.42,
+        "X": 3.5,
+        "2": 2.85
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Chelsea FC",
+      "away_team": "Crystal Palace",
+      "kickoff_time": "2026-12-02T19:30:00+00:00",
+      "odds": {
+        "1": 1.59,
+        "X": 4.5,
+        "2": 5
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Hull City",
+      "away_team": "Nottingham Forest",
+      "kickoff_time": "2026-12-02T19:30:00+00:00",
+      "odds": {
+        "1": 3.95,
+        "X": 3.55,
+        "2": 1.94
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Liverpool FC",
+      "away_team": "Sunderland AFC",
+      "kickoff_time": "2026-12-02T19:30:00+00:00",
+      "odds": {
+        "1": 1.31,
+        "X": 5.6,
+        "2": 9
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Manchester City",
+      "away_team": "Leeds United",
+      "kickoff_time": "2026-12-02T19:30:00+00:00",
+      "odds": {
+        "1": 1.65,
+        "X": 4.2,
+        "2": 4.9
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Aston Villa",
+      "away_team": "Everton FC",
+      "kickoff_time": "2026-12-02T20:15:00+00:00",
+      "odds": {
+        "1": 1.98,
+        "X": 3.7,
+        "2": 3.65
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "AFC Bournemouth",
+      "away_team": "Brighton & Hove Albion",
+      "kickoff_time": "2026-12-02T20:15:00+00:00",
+      "odds": {
+        "1": 2.21,
+        "X": 3.55,
+        "2": 3.2
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Brentford FC",
+      "away_team": "Arsenal FC",
+      "kickoff_time": "2026-12-02T20:15:00+00:00",
+      "odds": {
+        "1": 3.75,
+        "X": 3.65,
+        "2": 1.96
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Newcastle United",
+      "away_team": "Manchester United",
+      "kickoff_time": "2026-12-02T20:15:00+00:00",
+      "odds": {
+        "1": 2.31,
+        "X": 3.85,
+        "2": 2.8
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Tottenham Hotspur",
+      "away_team": "Fulham FC",
+      "kickoff_time": "2026-12-03T20:00:00+00:00",
+      "odds": {
+        "1": 1.73,
+        "X": 3.85,
+        "2": 4.7
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Chelsea FC",
+      "away_team": "Liverpool FC",
+      "kickoff_time": "2026-12-05T12:30:00+00:00",
+      "odds": {
+        "1": 3.05,
+        "X": 3.85,
+        "2": 2.16
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Aston Villa",
+      "away_team": "Crystal Palace",
+      "kickoff_time": "2026-12-05T15:00:00+00:00",
+      "odds": {
+        "1": 1.64,
+        "X": 4.3,
+        "2": 4.9
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "AFC Bournemouth",
+      "away_team": "Hull City",
+      "kickoff_time": "2026-12-05T15:00:00+00:00",
+      "odds": {
+        "1": 1.4,
+        "X": 5,
+        "2": 7.2
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Leeds United",
+      "away_team": "Ipswich Town",
+      "kickoff_time": "2026-12-05T15:00:00+00:00",
+      "odds": {
+        "1": 1.51,
+        "X": 4.5,
+        "2": 6
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Manchester United",
+      "away_team": "Coventry City",
+      "kickoff_time": "2026-12-05T15:00:00+00:00",
+      "odds": {
+        "1": 1.49,
+        "X": 4.9,
+        "2": 5.8
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Nottingham Forest",
+      "away_team": "Brighton & Hove Albion",
+      "kickoff_time": "2026-12-05T17:30:00+00:00",
+      "odds": {
+        "1": 2.8,
+        "X": 3.5,
+        "2": 2.47
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Brentford FC",
+      "away_team": "Manchester City",
+      "kickoff_time": "2026-12-05T20:00:00+00:00",
+      "odds": {
+        "1": 3.5,
+        "X": 3.9,
+        "2": 1.97
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Everton FC",
+      "away_team": "Fulham FC",
+      "kickoff_time": "2026-12-06T14:00:00+00:00",
+      "odds": {
+        "1": 2.39,
+        "X": 3.4,
+        "2": 2.95
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Newcastle United",
+      "away_team": "Sunderland AFC",
+      "kickoff_time": "2026-12-06T14:00:00+00:00",
+      "odds": {
+        "1": 1.87,
+        "X": 3.7,
+        "2": 4.1
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Tottenham Hotspur",
+      "away_team": "Arsenal FC",
+      "kickoff_time": "2026-12-06T16:30:00+00:00",
+      "odds": {
+        "1": 3.45,
+        "X": 3.5,
+        "2": 2.11
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Viking FK",
+      "away_team": "Feyenoord Rotterdam",
+      "kickoff_time": "2026-12-08T17:45:00+00:00",
+      "odds": {
+        "1": 2.65,
+        "X": 3.85,
+        "2": 2.37
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Villarreal CF",
+      "away_team": "Sabah Masazir",
+      "kickoff_time": "2026-12-08T17:45:00+00:00",
+      "odds": {
+        "1": 1.2,
+        "X": 7.4,
+        "2": 11
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "AEK Athens",
+      "away_team": "Galatasaray Istanbul",
+      "kickoff_time": "2026-12-08T20:00:00+00:00",
+      "odds": {
+        "1": 2.48,
+        "X": 3.7,
+        "2": 2.6
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Aston Villa",
+      "away_team": "Paris Saint-Germain",
+      "kickoff_time": "2026-12-08T20:00:00+00:00",
+      "odds": {
+        "1": 3.55,
+        "X": 3.95,
+        "2": 1.9
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "FC Barcelona",
+      "away_team": "Manchester City",
+      "kickoff_time": "2026-12-08T20:00:00+00:00",
+      "odds": {
+        "1": 1.73,
+        "X": 4.6,
+        "2": 3.75
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Bayern Munich",
+      "away_team": "Slavia Prague",
+      "kickoff_time": "2026-12-08T20:00:00+00:00",
+      "odds": {
+        "1": 1.21,
+        "X": 7.2,
+        "2": 11
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Manchester United",
+      "away_team": "RB Leipzig",
+      "kickoff_time": "2026-12-08T20:00:00+00:00",
+      "odds": {
+        "1": 1.97,
+        "X": 4,
+        "2": 3.3
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "SSC Napoli",
+      "away_team": "Club Brugge",
+      "kickoff_time": "2026-12-08T20:00:00+00:00",
+      "odds": {
+        "1": 1.75,
+        "X": 4.1,
+        "2": 4.1
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Real Betis Seville",
+      "away_team": "Como 1907",
+      "kickoff_time": "2026-12-09T17:45:00+00:00",
+      "odds": {
+        "1": 2.65,
+        "X": 3.8,
+        "2": 2.39
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "SK Slovan Bratislava",
+      "away_team": "FC Shakhtar Donetsk",
+      "kickoff_time": "2026-12-09T17:45:00+00:00",
+      "odds": {
+        "1": 4.5,
+        "X": 4.1,
+        "2": 1.69
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Borussia Dortmund",
+      "away_team": "Inter Milano",
+      "kickoff_time": "2026-12-09T20:00:00+00:00",
+      "odds": {
+        "1": 2.55,
+        "X": 3.65,
+        "2": 2.55
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "LASK Linz",
+      "away_team": "Fenerbahce Istanbul",
+      "kickoff_time": "2026-12-09T20:00:00+00:00",
+      "odds": {
+        "1": 2.8,
+        "X": 3.65,
+        "2": 2.34
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Liverpool FC",
+      "away_team": "FC Porto",
+      "kickoff_time": "2026-12-09T20:00:00+00:00",
+      "odds": {
+        "1": 1.48,
+        "X": 4.7,
+        "2": 5.8
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "PSV Eindhoven",
+      "away_team": "Atletico Madrid",
+      "kickoff_time": "2026-12-09T20:00:00+00:00",
+      "odds": {
+        "1": 3.35,
+        "X": 3.95,
+        "2": 1.97
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "Racing Club De Lens",
+      "away_team": "Bodoe/Glimt",
+      "kickoff_time": "2026-12-09T20:00:00+00:00",
+      "odds": {
+        "1": 2.22,
+        "X": 3.75,
+        "2": 2.9
+      }
+    },
+    {
+      "competition": "UEFA Champions League",
+      "home_team": "VfB Stuttgart",
+      "away_team": "Lille OSC",
+      "kickoff_time": "2026-12-09T20:00:00+00:00",
+      "odds": {
+        "1": 1.74,
+        "X": 4.1,
+        "2": 4.1
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Fulham FC",
+      "away_team": "Brentford FC",
+      "kickoff_time": "2026-12-12T15:00:00+00:00",
+      "odds": {
+        "1": 2.95,
+        "X": 3.55,
+        "2": 2.28
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Ipswich Town",
+      "away_team": "Newcastle United",
+      "kickoff_time": "2026-12-12T15:00:00+00:00",
+      "odds": {
+        "1": 3.05,
+        "X": 3.65,
+        "2": 2.18
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Liverpool FC",
+      "away_team": "Leeds United",
+      "kickoff_time": "2026-12-12T15:00:00+00:00",
+      "odds": {
+        "1": 1.79,
+        "X": 3.8,
+        "2": 4.2
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Manchester City",
+      "away_team": "Chelsea FC",
+      "kickoff_time": "2026-12-12T17:30:00+00:00",
+      "odds": {
+        "1": 1.62,
+        "X": 4.3,
+        "2": 4.7
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Arsenal FC",
+      "away_team": "AFC Bournemouth",
+      "kickoff_time": "2026-12-13T14:00:00+00:00",
+      "odds": {
+        "1": 1.59,
+        "X": 4.1,
+        "2": 5.4
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Brighton & Hove Albion",
+      "away_team": "Everton FC",
+      "kickoff_time": "2026-12-13T14:00:00+00:00",
+      "odds": {
+        "1": 1.7,
+        "X": 3.95,
+        "2": 4.6
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Sunderland AFC",
+      "away_team": "Nottingham Forest",
+      "kickoff_time": "2026-12-13T14:00:00+00:00",
+      "odds": {
+        "1": 3,
+        "X": 3.3,
+        "2": 2.37
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Coventry City",
+      "away_team": "Aston Villa",
+      "kickoff_time": "2026-12-13T16:30:00+00:00",
+      "odds": {
+        "1": 3.85,
+        "X": 3.95,
+        "2": 1.83
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Crystal Palace",
+      "away_team": "Manchester United",
+      "kickoff_time": "2026-12-13T19:00:00+00:00",
+      "odds": {
+        "1": 3.55,
+        "X": 3.9,
+        "2": 1.91
+      }
+    },
+    {
+      "competition": "Premier League",
+      "home_team": "Hull City",
+      "away_team": "Tottenham Hotspur",
+      "kickoff_time": "2026-12-14T20:00:00+00:00",
+      "odds": {
+        "1": 4.7,
+        "X": 4,
+        "2": 1.67
+      }
+    }
+  ],
+  "casino_games": [
+    {
+      "name": "#Luxury Life",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "AviaRa",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Chicken X",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "CRASH KICK",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Euro Crash",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Euro World Cup",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Give Me The Money",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Matatu",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Seven Fruit 20",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Seven Fruit 20 Classic",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "SHAKTIMAN",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "Temple X",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    },
+    {
+      "name": "TurboPlan",
+      "category": "Crash Games",
+      "min_stake_usd": 0.1,
+      "max_win_usd": 10000,
+      "priority": 1
+    }
+  ]
+}
