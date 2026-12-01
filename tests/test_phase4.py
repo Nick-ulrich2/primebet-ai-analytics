@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from src.ai_strategist import client, strategist
 from src.ai_strategist.context_builder import build_strategy_context
+from src.ai_strategist.pdf_exporter import brief_to_pdf_bytes
 from src.ai_strategist.schemas import CampaignKPIs, MarketingBrief, MatchRecommendation
 
 
@@ -76,6 +77,8 @@ class TestPhase4Strategist(unittest.TestCase):
                 self.assertFalse(meta1["from_cache"])
                 self.assertTrue(Path(meta1["json_path"]).exists())
                 self.assertTrue(Path(meta1["md_path"]).exists())
+                self.assertTrue(Path(meta1["pdf_path"]).exists())
+                self.assertTrue(Path(meta1["pdf_path"]).read_bytes().startswith(b"%PDF-"))
 
                 brief2, meta2 = strategist.generate_marketing_brief()
                 self.assertEqual(mock_gen.call_count, 1)
@@ -85,6 +88,27 @@ class TestPhase4Strategist(unittest.TestCase):
                 _, meta3 = strategist.generate_marketing_brief(force_refresh=True)
                 self.assertEqual(mock_gen.call_count, 2)
                 self.assertFalse(meta3["from_cache"])
+
+    def test_pdf_exporter_escapes_xml_and_renders_valid_pdf(self) -> None:
+        sample = _sample_brief().model_copy(
+            update={
+                "featured_matches": [
+                    MatchRecommendation(
+                        match_label="AFC Bournemouth vs Brighton & Hove Albion",
+                        competition="Premier League",
+                        kickoff_time_utc="2026-12-02T20:15:00+00:00",
+                        suggested_odds_angle="1: 2.21, X: 3.55, 2: 3.15",
+                        promo_hook="Use Free Bet < 5 USD > on matchday.",
+                    )
+                ]
+            }
+        )
+        pdf_bytes = brief_to_pdf_bytes(
+            sample,
+            meta={"model_used": "gemini-3.5-flash-lite", "generated_at_utc": "2026-12-01T12:00:00+00:00"},
+        )
+        self.assertTrue(pdf_bytes.startswith(b"%PDF-"))
+        self.assertGreater(len(pdf_bytes), 2000)
 
     def test_client_prod_fallback_recovers_from_network_error(self) -> None:
         class MiniSchema(MatchRecommendation):

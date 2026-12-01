@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-01T10:38:30.000651+00:00",
+    "model_used": "gemini-3.5-flash-lite",
+    "live_status": "live",
+    "scraped_at_utc": "2026-11-30T18:00:23.953688+00:00",
+    "estimated_input_tokens": 853,
+    "from_cache": false
+  },
+  "brief": {
+    "brief_title": "Retention Campaign Brief: Volatile Sports Bettors",
+    "target_segment": "Parieurs Sportifs Volatils (À Fidéliser)",
+    "eligible_critical_players": 441,
+    "responsible_gambling_excluded_count": 63,
+    "recommended_lever": "Free Bets",
+    "campaign_objective": "Reactivate and retain critical churn risk players by leveraging targeted Free Bets, addressing payment friction, and mitigating a 43.0% observed churn baseline.",
+    "free_bet_mechanics": [
+      "Minimum stake of 1 USD required to qualify for Free Bet offers.",
+      "Free Bet value matches qualifying stake according to Friday Bonus rules, capped at 100 USD.",
+      "Validity window restricted to active live match fixtures in the current fixture list."
+    ],
+    "local_payment_integration": [
+      "Ensure seamless deposit and withdrawal flows via EcoCash to mitigate payment failures.",
+      "Incentivize local mobile transactions through OneMoney and InnBucks.",
+      "Provide alternative funding routes via Omari to reduce transaction friction and improve satisfaction scores."
+    ],
+    "operational_instructions": [
+      "Filter the customer database to isolate the 441 eligible critical players while strictly excluding the 63 players flagged for Responsible Gambling.",
+      "Prepare CRM workflows focusing on upcoming Premier League and UEFA Champions League fixtures.",
+      "Coordinate with customer support to monitor payment failure flags before campaign rollout.",
+      "Review campaign performance metrics against baseline churn indices after the evaluation window."
+    ],
+    "compliance_guardrails": [
+      "Strictly exclude all 63 players with a Responsible Gambling flag from receiving any promotional Free Bets.",
+      "Adhere to local Zimbabwean regulatory guidelines and maintain promotional budget caps.",
+      "Treat churn risk scores as prioritization indicators and not individual certainties."
+    ],
+    "featured_matches": [
+      {
+        "match_label": "Coventry City vs Ipswich Town",
+        "competition": "Premier League",
+        "kickoff_time_utc": "2026-12-01T20:00:00+00:00",
+        "suggested_odds_angle": "1: 2.42, X: 3.5, 2: 2.85",
+        "promo_hook": "Use your Free Bet on competitive Premier League action starting December 1."
+      },
+      {
+        "match_label": "Chelsea FC vs Crystal Palace",
+        "competition": "Premier League",
+        "kickoff_time_utc": "2026-12-02T19:30:00+00:00",
+        "suggested_odds_angle": "1: 1.59, X: 4.5, 2: 5",
+        "promo_hook": "Back the favorites or find value in draw markets with your Free Bet."
+      },
+      {
+        "match_label": "Liverpool FC vs Sunderland AFC",
+        "competition": "Premier League",
+        "kickoff_time_utc": "2026-12-02T19:30:00+00:00",
+        "suggested_odds_angle": "1: 1.31, X: 5.6, 2: 9",
+        "promo_hook": "Leverage cashback or free bet structures on top-tier English football."
+      }
+    ],
+    "kpis": {
+      "primary_metric": "Reactivation and retention rate among critical volatile bettors",
+      "target_horizon_days": 14,
+      "success_criteria": [
+        "Reduction in active churn velocity among the targeted 441 eligible players",
+        "Successful deposit conversion via local SmilePay channels (EcoCash, OneMoney, InnBucks, Omari)",
+        "Zero compliance breaches regarding Responsible Gambling exclusions"
+      ]
+    }
+  }
+}

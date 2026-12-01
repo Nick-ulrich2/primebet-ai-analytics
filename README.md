@@ -7,18 +7,22 @@ Projet **DME Systems** pour **Primebet Zimbabwe** (`primebet.co.zw`, devise `USD
 - [x] **Phase 2A — Segmentation K-Means** (`src/ml_engine/segmentation.py`) : 4 personas dynamiques (Silhouette `0.1545`)
 - [x] **Phase 2B — Scoring de Churn** (`src/ml_engine/churn_model.py`) : `HistGradientBoostingClassifier` sans leakage (ROC-AUC holdout `0.7763`, lift ~8x entre palier Faible et Critique)
 - [x] **Phase 3 — Collecte Live Scrapy** (`src/collector/`) : API JSON Primebet (`Premier League`, `UEFA Champions League`, `Promotions`, `Crash Games` en USD) avec écriture atomique et `cached_fallback`
-- [x] **Phase 4 — Agent IA Stratège** (`src/ai_strategist/`) : génération de cahiers des charges marketing via Gemini + Pydantic
-- [ ] **Phase 5 — Dashboard Exécutif Streamlit** (`app.py`) : prototype provisoire en place, 8 écrans à implémenter
+- [x] **Phase 4 — Agent IA Stratège** (`src/ai_strategist/`) : génération de cahiers des charges marketing via Gemini Flash / Gemini 4 Hydrogène + Pydantic, cache/archivage (`briefs/`) et export PDF exécutif (`ReportLab`)
+- [x] **Phase 5 — Dashboard Exécutif Streamlit** (`app.py`, `src/config.py`, `src/dashboard/`) : 8 écrans fidèles aux maquettes Brand Edition (`#ffa400` / `#e73f38`), conformité Jeu Responsable, protection CSV Injection et export PDF
 - [ ] **Phase 6 — Production sur vraies données & MLOps mensuel** : adaptateur ETL anonymisé, calibration des probabilités et module Conversion
 
 ## Structure
+- `assets/` : logo officiel Primebet utilisé dans le dashboard et les exports PDF
 - `data/raw/` : datasets bruts (non suivis par Git)
-- `data/processed/` : données nettoyées, profils JSON et contexte live Scrapy (`primebet_live_context.json`)
+- `data/processed/` : données nettoyées, profils JSON, contexte live Scrapy (`primebet_live_context.json`) et cahiers des charges archivés (`briefs/`)
 - `models/` : pipelines scikit-learn sérialisés (`.pkl`)
+- `src/config.py` : configuration centralisée (marché Zimbabwe, USD, SmilePay, palette marque, lecture `.env` / `st.secrets`)
 - `src/collector/` : crawler Scrapy multi-endpoints (`primebet_crawler`) + lanceur isolé (`run_scraper.py`)
 - `src/ml_engine/` : segmentation (`segmentation.py`) et scoring churn (`churn_model.py`)
-- `src/ai_strategist/` : construction du contexte, génération structurée du brief et rendu Markdown
-- `app.py` : dashboard Streamlit *(en construction)*
+- `src/ai_strategist/` : schémas Pydantic, client multi-modèles Gemini, constructeur de contexte sans PII, stratège & export PDF
+- `src/dashboard/` : chargeurs mis en cache, styles Brand Edition et vues Streamlit (Écrans 0 à 7)
+- `tests/` : tests unitaires hors-ligne (`unittest`)
+- `app.py` : point d'entrée du dashboard Streamlit
 
 ## Démarrage (Windows PowerShell / Linux)
 ```bash
@@ -30,8 +34,21 @@ pip install -r requirements.txt
 # Lancer la collecte marché en direct
 python -m src.collector.run_scraper
 
-# Lancer le dashboard (aperçu actuel)
+# Lancer les tests unitaires
+python -m unittest discover -s tests -v
+
+# Lancer le dashboard exécutif Streamlit
 streamlit run app.py
 ```
 
-Mettre la clé Gemini dans `.env` : `GEMINI_API_KEY=...` (jamais commitée).
+## Déploiement Streamlit Community Cloud
+1. Sélectionner **Python 3.12** dans les paramètres avancés de l'application (point d'entrée `app.py`).
+2. Ajouter les secrets dans **App Settings → Secrets** (`secrets.toml`) :
+   ```toml
+   GEMINI_API_KEY = "votre_cle_api"
+   GEMINI_DEV_MODEL = "gemini-3.5-flash-lite"
+   GEMINI_PROD_MODELS = "gemini-4-hydrogen,gemini-3.8-flash,gemini-3.5-flash-lite"
+   APP_ACCESS_EMAIL = "foster@primebet.co.zw"
+   APP_ACCESS_PASSCODE = "votre_mot_de_passe_workspace"
+   ```
+3. Ne jamais commiter `.env` ni aucune donnée personnelle joueur réelle.
