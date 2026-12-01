@@ -49,6 +49,7 @@ def run_live_scrape(timeout: int = 90) -> dict:
         summary = _read_context_summary()
         return {
             "ok": False,
+            "is_live": False,
             "returncode": None,
             "status": summary["status"],
             "counts": summary["counts"],
@@ -68,7 +69,16 @@ def run_live_scrape(timeout: int = 90) -> dict:
     else:
         logger.info("Collecte réussie : %s", summary["counts"])
 
-    return {"ok": ok, "returncode": result.returncode, "status": summary["status"], "counts": summary["counts"], "scraped_at_utc": summary["scraped_at_utc"], "stderr_tail": (result.stderr or "")[-500:]}
+    return {
+        "ok": ok,
+        "is_live": summary["status"] == "live",
+        "returncode": result.returncode,
+        "status": summary["status"],
+        "counts": summary["counts"],
+        "scraped_at_utc": summary["scraped_at_utc"],
+        "error": None if ok else f"Collecte échouée (code={result.returncode}, status={summary['status']})",
+        "stderr_tail": (result.stderr or "")[-500:],
+    }
 
 
 if __name__ == "__main__":
