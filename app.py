@@ -7,8 +7,10 @@ import html
 
 import streamlit as st
 
+from src.collector.scheduler import ensure_background_scrape_scheduler
 from src.config import LOGO_PATH
 from src.dashboard.data_loader import resolve_user_display_name
+from src.dashboard.i18n import get_lang, nav_label, render_language_switcher, t
 from src.dashboard.styles import inject_brand_css
 from src.dashboard.views_analytics import (
     render_churn_alert_center,
@@ -24,13 +26,13 @@ from src.dashboard.views_operations import (
 )
 
 PAGES = {
-    ":material/monitoring: Executive Overview": render_executive_overview,
-    ":material/group: Player Personas": render_player_personas,
-    ":material/warning: Churn Alert Center": render_churn_alert_center,
-    ":material/rss_feed: Live Market Feed": render_live_market_feed,
-    ":material/psychology: AI Strategist": render_ai_strategist,
-    ":material/settings: MLOps & Loop": render_mlops_loop,
-    ":material/trending_up: Conversion (Soon)": render_conversion_optimization,
+    "overview": render_executive_overview,
+    "personas": render_player_personas,
+    "churn": render_churn_alert_center,
+    "live": render_live_market_feed,
+    "strategist": render_ai_strategist,
+    "mlops": render_mlops_loop,
+    "conversion": render_conversion_optimization,
 }
 
 
@@ -42,14 +44,22 @@ def main() -> None:
         initial_sidebar_state="expanded",
     )
     inject_brand_css()
+    ensure_background_scrape_scheduler()
+
+    if "lang" not in st.session_state:
+        st.session_state["lang"] = "en"
+    lang = get_lang()
 
     if not st.session_state.get("authenticated", False):
         render_sign_in()
         return
 
-    page_names = list(PAGES.keys())
-    if "nav_page" not in st.session_state or st.session_state["nav_page"] not in page_names:
-        st.session_state["nav_page"] = page_names[0]
+    page_ids = list(PAGES.keys())
+    pending_page = st.session_state.pop("pending_nav_page", None)
+    if pending_page in page_ids:
+        st.session_state["nav_page"] = pending_page
+    if "nav_page" not in st.session_state or st.session_state["nav_page"] not in page_ids:
+        st.session_state["nav_page"] = page_ids[0]
 
     with st.sidebar:
         if LOGO_PATH.exists():
@@ -61,28 +71,31 @@ def main() -> None:
                 unsafe_allow_html=True,
             )
         st.markdown(
-            """
+            f"""
             <div style="text-align:center; margin-bottom:0.6rem;">
               <strong style="font-size:1.05rem; color:#18181b;">Primebet AI</strong><br/>
-              <small style="color:#e73f38; font-weight:700;">DME Systems</small>
+              <small style="color:#e73f38; font-weight:700;">{html.escape(t("sidebar_subtitle", lang=lang))}</small>
             </div>
             """,
             unsafe_allow_html=True,
         )
+        render_language_switcher("sidebar")
         st.divider()
 
         selected_page = st.radio(
-            "Workspace",
-            page_names,
+            t("workspace_label", lang=lang),
+            page_ids,
             key="nav_page",
+            format_func=lambda pid: nav_label(pid, lang=lang),
             label_visibility="collapsed",
+            width="stretch",
         )
 
         st.divider()
         user_email = st.session_state.get("user_email", "")
-        user_name = st.session_state.get("user_name") or resolve_user_display_name(user_email)
+        user_name = st.session_state.get("user_name") or resolve_user_display_name(user_email, lang=lang)
         st.caption(f":material/person: **{user_name}**" + (f" (`{user_email}`)" if user_email else ""))
-        if st.button("Sign Out", width="stretch"):
+        if st.button(t("sign_out_btn", lang=lang), icon=":material/logout:", width="stretch"):
             st.session_state["authenticated"] = False
             st.rerun()
 

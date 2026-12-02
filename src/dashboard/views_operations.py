@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -28,11 +29,37 @@ from src.dashboard.data_loader import (
     load_cluster_profiles,
     load_live_context,
 )
+from src.dashboard.i18n import get_lang, persona_label, t
 from src.dashboard.styles import render_kpi_card, render_page_header
 
 
+def _format_promo_summary(raw_text: str) -> str:
+    """Met en forme les clauses collées des promotions pour une lecture claire."""
+    text = str(raw_text or "").strip()
+    if not text:
+        return ""
+    for heading in ("Description:", "Description", "Attribution Criteria:", "Usage Criteria:"):
+        text = text.replace(heading, f"\n\n**{heading.rstrip(':')}:**\n")
+    text = re.sub(r"(?<!\d)(\d+\.)(?=[A-Za-z])", r"\n- **\1** ", text)
+    return text.strip()
+
+
+@st.dialog("Promotion Details", width="large")
+def _show_promo_dialog(promo: dict, lang: str) -> None:
+    """Affiche le détail complet d'une promotion dans une fenêtre dédiée."""
+    title = str(promo.get("title") or "Promotion")
+    cat = str(promo.get("category") or "-")
+    tag = "FREE BET" if promo.get("is_free_bet") else "PROMO"
+    st.subheader(title)
+    st.caption(f"{tag} · {t('promo_cat_lbl', lang=lang)} : {cat}")
+    st.markdown(_format_promo_summary(str(promo.get("summary", ""))))
+    if promo.get("url"):
+        st.link_button(t("promo_source_link", lang=lang), str(promo["url"]))
+
+
 def render_live_market_feed() -> None:
-    """Écran 4 — Veille marché en direct (Scrapy) avec Refresh isolé et fallback."""
+    """Écran 4 — Veille marché en direct avec Refresh isolé et fallback."""
+    lang = get_lang()
     live_ctx = load_live_context()
     meta = live_ctx.get("metadata", {})
     status = meta.get("status", "missing")
@@ -42,33 +69,35 @@ def render_live_market_feed() -> None:
 
     h_col, btn_col = st.columns([3, 1])
     with h_col:
+        ts_clean = (scraped_at or t("never", lang=lang))[:19].replace("T", " ")
         render_page_header(
-            f"Live Market Intelligence · {MARKET_DOMAIN}",
-            "Live Market Feed",
-            f"Last Sync: {(scraped_at or 'Never')[:19].replace('T', ' ')} UTC · Status: {status.upper()}",
+            "",
+            t("live_title", lang=lang),
+            t("live_caption", lang=lang, ts=ts_clean, status=status.upper()),
         )
     with btn_col:
         st.markdown("<div style='height:1.1rem;'></div>", unsafe_allow_html=True)
-        if st.button(":material/refresh: Refresh Live Feed", type="primary", width="stretch"):
-            with st.spinner("Refreshing live market data..."):
+        if st.button(t("btn_refresh_live", lang=lang), type="primary", width="stretch"):
+            with st.spinner(t("spinner_refresh", lang=lang)):
                 res = run_live_scrape()
             clear_all_caches()
             if res.get("is_live"):
-                st.success(f"Live refresh succeeded: {res.get('counts')}")
+                st.success(t("refresh_ok", lang=lang, counts=res.get("counts")))
                 st.rerun()
             elif res.get("ok"):
-                st.warning("Network issue during refresh — displaying CACHED FALLBACK.")
+                st.warning(t("refresh_fallback", lang=lang))
                 st.rerun()
             else:
-                st.error(f"Refresh failed: {res.get('error') or 'Unknown error'}")
+                st.error(t("refresh_fail", lang=lang, err=res.get("error") or t("unknown_err", lang=lang)))
 
     is_fresh_live = status == "live" and not stale
     tone = "live-pulse" if is_fresh_live else ("live" if status == "live" else "amber")
-    badge_text = "LIVE" if status == "live" else status.upper()
+    badge_text = t("status_live", lang=lang) if status == "live" else status.upper()
     if stale and status == "live":
-        badge_text = "LIVE (STALE >24H)"
+        badge_text = t("status_stale", lang=lang)
     dot_html = "<span class='pb-live-dot'></span>" if status == "live" else ""
-    st.markdown(f"<span class='pb-pill {tone}'>{dot_html}Market Feed: {html.escape(badge_text)}</span>", unsafe_allow_html=True)
+    prefix = t("market_feed_prefix", lang=lang)
+    st.markdown(f"<span class='pb-pill {tone}'>{dot_html}{html.escape(prefix)}: {html.escape(badge_text)}</span>", unsafe_allow_html=True)
 
     matches = live_ctx.get("football_matches", [])
     promos = live_ctx.get("promotions", [])
@@ -79,32 +108,33 @@ def render_live_market_feed() -> None:
 
     tab_odds, tab_promos, tab_crash = st.tabs(
         [
-            f":material/sports_soccer: Football Odds: PL ({pl_count}) & UCL ({ucl_count})",
-            f":material/redeem: Promotions ({counts.get('promotions', len(promos))})",
-            f":material/rocket_launch: Crash Games ({counts.get('casino_games', len(games))} · {CURRENCY})",
+            t("tab_odds", lang=lang, pl=pl_count, ucl=ucl_count),
+            t("tab_promos", lang=lang, count=counts.get("promotions", len(promos))),
+            t("tab_crash", lang=lang, count=counts.get("casino_games", len(games)), currency=CURRENCY),
         ]
     )
 
     with tab_odds:
+        all_lbl = t("filter_all", lang=lang)
         comp_filter = st.radio(
-            "Competition",
-            ["All", PRIORITY_COMPETITION, BONUS_COMPETITION],
+            t("radio_competition", lang=lang),
+            [all_lbl, PRIORITY_COMPETITION, BONUS_COMPETITION],
             horizontal=True,
         )
         rows = []
         for m in matches:
             comp = m.get("competition", "")
-            if comp_filter != "All" and comp != comp_filter:
+            if comp_filter != all_lbl and comp != comp_filter:
                 continue
             odds = m.get("odds") or {}
             rows.append(
                 {
-                    "Competition": comp,
-                    "Fixture": f"{m.get('home_team')} vs {m.get('away_team')}",
-                    "Kickoff (UTC)": str(m.get("kickoff_time", ""))[:16].replace("T", " "),
-                    "1 (Home)": odds.get("1"),
-                    "X (Draw)": odds.get("X"),
-                    "2 (Away)": odds.get("2"),
+                    t("col_competition", lang=lang): comp,
+                    t("col_fixture", lang=lang): f"{m.get('home_team')} vs {m.get('away_team')}",
+                    t("col_kickoff", lang=lang): str(m.get("kickoff_time", ""))[:16].replace("T", " "),
+                    t("col_h", lang=lang): odds.get("1"),
+                    t("col_x", lang=lang): odds.get("X"),
+                    t("col_a", lang=lang): odds.get("2"),
                 }
             )
         st.dataframe(pd.DataFrame(rows), width="stretch", hide_index=True)
@@ -114,7 +144,8 @@ def render_live_market_feed() -> None:
         for idx, p in enumerate(promos):
             with cols[idx % 3]:
                 fb_tag = "<span class='pb-pill amber'>FREE BET</span>" if p.get("is_free_bet") else "<span class='pb-pill'>PROMO</span>"
-                summary = str(p.get("summary", ""))[:220]
+                raw_summary = str(p.get("summary", ""))
+                preview = raw_summary[:220] + ("..." if len(raw_summary) > 220 else "")
                 st.markdown(
                     f"""
                     <div class="pb-card">
@@ -122,56 +153,78 @@ def render_live_market_feed() -> None:
                         <strong>{html.escape(str(p.get('title', '')))}</strong>
                         {fb_tag}
                       </div>
-                      <div style="font-size:0.82rem; color:#52525b;">{html.escape(summary)}...</div>
+                      <div style="font-size:0.82rem; color:#52525b;">{html.escape(preview)}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
                 )
+                if st.button(
+                    t("btn_promo_details", lang=lang),
+                    key=f"btn_promo_details_{idx}",
+                    width="stretch",
+                ):
+                    _show_promo_dialog(p, lang)
 
     with tab_crash:
         if games:
-            crash_df = pd.DataFrame(games)[["name", "category", "min_stake_usd", "max_win_usd", "priority"]]
+            crash_df = pd.DataFrame(games)[["name", "category", "min_stake_usd", "max_win_usd", "priority"]].rename(
+                columns={
+                    "name": t("crash_col_name", lang=lang),
+                    "category": t("crash_col_cat", lang=lang),
+                    "min_stake_usd": t("crash_col_min", lang=lang),
+                    "max_win_usd": t("crash_col_max", lang=lang),
+                    "priority": t("crash_col_prio", lang=lang),
+                }
+            )
             st.dataframe(crash_df, width="stretch", hide_index=True)
         else:
-            st.info("No Crash Games available in current feed.")
+            st.info(t("no_crash", lang=lang))
 
 
 def render_ai_strategist() -> None:
     """Écran 5 — Générateur de cahiers des charges IA, cache & export PDF/Markdown."""
+    lang = get_lang()
     render_page_header(
-        "Decision-Support Co-Pilot · Zero Auto-Dispatch",
-        "AI Marketing Strategist",
-        "Structured Marketing Briefs grounded in Churn priority rankings & Live Market feed",
-    )
-
-    st.warning(
-        "**Strict Advisory Mode:** This AI agent **never sends campaigns automatically**. It outputs structured Marketing Briefs while leaving **100% creative & operational control** to Mr. Foster's team.",
-        icon=":material/shield:",
+        "",
+        t("ai_title", lang=lang),
+        t("ai_caption", lang=lang),
     )
 
     persona_keys = list(PERSONA_LABELS_EN.keys())
+    lever_options = ["Free Bets", "Cashback Freebet", "VIP High-Touch Retention"]
+
+    if "ai_persona_select" not in st.session_state or st.session_state["ai_persona_select"] not in persona_keys:
+        st.session_state["ai_persona_select"] = "Parieurs Sportifs Volatils (À Fidéliser)"
+    if "ai_lever_select" not in st.session_state or st.session_state["ai_lever_select"] not in lever_options:
+        st.session_state["ai_lever_select"] = lever_options[0]
+
+    pending_ai_persona = st.session_state.pop("pending_ai_persona", None)
+    if pending_ai_persona in persona_keys:
+        st.session_state["ai_persona_select"] = pending_ai_persona
+    pending_ai_lever = st.session_state.pop("pending_ai_lever", None)
+    if pending_ai_lever in lever_options:
+        st.session_state["ai_lever_select"] = pending_ai_lever
+
     c1, c2 = st.columns(2)
     selected_persona = c1.selectbox(
-        "Target Segment",
+        t("ai_target_seg", lang=lang),
         persona_keys,
-        index=persona_keys.index("Parieurs Sportifs Volatils (À Fidéliser)"),
-        format_func=lambda k: f"{PERSONA_LABELS_EN.get(k, k)} ({k})",
+        key="ai_persona_select",
+        format_func=lambda k: persona_label(k, lang=lang),
     )
     selected_lever = c2.selectbox(
-        "Retention Lever",
-        ["Free Bets", "Cashback Freebet", "VIP High-Touch Retention"],
+        t("ai_lever", lang=lang),
+        lever_options,
+        key="ai_lever_select",
     )
 
     o1, o2, o3 = st.columns([1.4, 1.2, 1.4])
-    use_prod_chain = o1.checkbox(
-        "Production Model Chain (Gemini 4 Hydrogen → 3.8 Flash → 3.5 Flash Lite)",
-        value=True,
-    )
-    force_refresh = o2.checkbox("Bypass Brief Cache (New API Call)", value=False)
-    generate_clicked = o3.button(":material/auto_awesome: Generate Marketing Brief", type="primary", width="stretch")
+    use_prod_chain = o1.checkbox(t("ai_prod_chain", lang=lang), value=True)
+    force_refresh = o2.checkbox(t("ai_bypass_cache", lang=lang), value=False)
+    generate_clicked = o3.button(t("ai_btn_generate", lang=lang), type="primary", width="stretch")
 
     if generate_clicked:
-        with st.spinner("Building anonymized context and generating Marketing Brief..."):
+        with st.spinner(t("ai_spinner", lang=lang)):
             try:
                 brief, meta = generate_marketing_brief(
                     target_persona=selected_persona,
@@ -183,31 +236,31 @@ def render_ai_strategist() -> None:
                 st.session_state["active_brief_meta"] = meta
                 clear_all_caches()
             except Exception as exc:
-                st.error(f"Brief generation failed: {type(exc).__name__} — check your GEMINI_API_KEY and network.")
+                st.error(t("ai_err", lang=lang, err=type(exc).__name__))
 
     brief = st.session_state.get("active_brief")
     meta = st.session_state.get("active_brief_meta", {})
 
     if brief is not None:
-        source_label = "CACHED ARCHIVE" if meta.get("from_cache") else f"GENERATED ({meta.get('model_used', 'gemini')})"
-        st.success(f"Active Brief: **{brief.brief_title}** · Source: `{source_label}`")
+        source_label = t("ai_source_cache", lang=lang) if meta.get("from_cache") else f"GENERATED ({meta.get('model_used', 'gemini')})"
+        st.success(t("ai_active_brief", lang=lang, title=brief.brief_title, source=source_label))
 
         m1, m2, m3, m4 = st.columns(4)
         with m1:
-            render_kpi_card("Eligible Critical", str(brief.eligible_critical_players), "Out of RG filter", "amber")
+            render_kpi_card(t("ai_kpi_eligible", lang=lang), str(brief.eligible_critical_players), t("ai_kpi_eligible_sub", lang=lang), "amber")
         with m2:
-            render_kpi_card("Excluded (RG)", str(brief.responsible_gambling_excluded_count), "Compliance protected", "red")
+            render_kpi_card(t("ai_kpi_excl", lang=lang), str(brief.responsible_gambling_excluded_count), t("ai_kpi_excl_sub", lang=lang), "red")
         with m3:
-            render_kpi_card("KPI Horizon", f"{brief.kpis.target_horizon_days} days", "Post-campaign window", "ink")
+            render_kpi_card(t("ai_kpi_horizon", lang=lang), t("ai_kpi_horizon_val", lang=lang, days=brief.kpis.target_horizon_days), t("ai_kpi_horizon_sub", lang=lang), "ink")
         with m4:
-            render_kpi_card("Featured Matches", str(len(brief.featured_matches)), "Live Market feed", "ink")
+            render_kpi_card(t("ai_kpi_matches", lang=lang), str(len(brief.featured_matches)), t("ai_kpi_matches_sub", lang=lang), "ink")
 
         md_text = brief_to_markdown(brief, meta)
         pdf_bytes = brief_to_pdf_bytes(brief=brief, meta=meta)
 
         dl1, dl2 = st.columns(2)
         dl1.download_button(
-            ":material/picture_as_pdf: Download Executive Brief (.pdf · Formatted)",
+            t("ai_dl_pdf", lang=lang),
             data=pdf_bytes,
             file_name="primebet_marketing_brief.pdf",
             mime="application/pdf",
@@ -215,7 +268,7 @@ def render_ai_strategist() -> None:
             width="stretch",
         )
         dl2.download_button(
-            ":material/download: Export Marketing Brief (.md)",
+            t("ai_dl_md", lang=lang),
             data=md_text.encode("utf-8"),
             file_name="primebet_marketing_brief.md",
             mime="text/markdown",
@@ -225,14 +278,14 @@ def render_ai_strategist() -> None:
         with st.container(border=True):
             st.markdown(md_text)
 
-    with st.expander(":material/history: Archived Briefs History"):
+    with st.expander(t("ai_history", lang=lang)):
         archived = list_archived_briefs()
         if not archived:
-            st.caption("No archived briefs yet in `data/processed/briefs/`.")
+            st.caption(t("ai_history_empty", lang=lang))
         for item in archived[:10]:
             row_a, row_b, row_c = st.columns([3, 1, 1])
             row_a.markdown(
-                f"**{item['title']}**  \n<small>{item['target_segment']} · {item['lever']} · Model: `{item['model_used']}`</small>",
+                f"**{item['title']}**  \n<small>{persona_label(item['target_segment'], lang=lang)} · {item['lever']} · Model: `{item['model_used']}`</small>",
                 unsafe_allow_html=True,
             )
             md_path: Path = item["md_path"]
@@ -259,6 +312,7 @@ def render_ai_strategist() -> None:
 
 def render_mlops_loop() -> None:
     """Écran 6 — Santé des modèles, verrou anti-simulation & cadence mensuelle."""
+    lang = get_lang()
     profiles = load_cluster_profiles()
     churn_report = load_churn_report()
 
@@ -271,74 +325,66 @@ def render_mlops_loop() -> None:
     calibration = churn_report.get("holdout_risk_calibration", {})
 
     render_page_header(
-        "Model Governance · Production Gate",
-        "MLOps & Continuous Loop",
-        f"Strict anti-simulation retraining policy · Locked {RETRAINING_CADENCE} schedule",
+        t("mlops_bc", lang=lang),
+        t("mlops_title", lang=lang),
+        t("mlops_caption", lang=lang, cadence=RETRAINING_CADENCE),
     )
 
     k1, k2, k3 = st.columns(3)
     with k1:
-        render_kpi_card("Churn Holdout ROC-AUC", f"{roc_auc:.4f}", "HistGradientBoosting (balanced)", "red", "red")
+        render_kpi_card(t("mlops_k1", lang=lang), f"{roc_auc:.4f}", "HistGradientBoosting (balanced)", "red", "red")
     with k2:
-        render_kpi_card("K-Means Silhouette", f"{silhouette:.4f}", "4 Behavioral Personas", "amber", "amber")
+        render_kpi_card(t("mlops_k2", lang=lang), f"{silhouette:.4f}", t("mlops_k2_sub", lang=lang), "amber", "amber")
     with k3:
-        render_kpi_card("Train / Scored Cohort", f"{unique_train:,} / {total_scored:,}", "Unique / Active Players", "ink", "live")
+        render_kpi_card(t("mlops_k3", lang=lang), f"{unique_train:,} / {total_scored:,}", t("mlops_k3_sub", lang=lang), "ink", "live")
 
     st.markdown("<div style='height:0.4rem;'></div>", unsafe_allow_html=True)
-    st.error(
-        "**DATA INTEGRITY LOCK ACTIVE — SIMULATED DATA REJECTED:** Continuous retraining is strictly restricted to **verified post-campaign field data** from Primebet Zimbabwe (D+7 / D+30 real outcomes). Synthetic or simulated datasets are never accepted.",
-        icon=":material/lock:",
-    )
+    st.error(t("mlops_lock", lang=lang), icon=":material/lock:")
 
     left_col, right_col = st.columns(2)
     with left_col:
-        st.subheader("Schedule & Model Guardrails")
+        st.subheader(t("mlops_left_sub", lang=lang))
         st.selectbox(
-            "Retraining Cadence (Locked Policy)",
-            [RETRAINING_CADENCE, "Weekly"],
+            t("mlops_cadence_lbl", lang=lang),
+            [RETRAINING_CADENCE, t("mlops_weekly", lang=lang)],
             index=0,
             disabled=True,
         )
         st.markdown(
-            f"""
-            - **Tier Calibration:** Low {calibration.get('Faible', {}).get('taux_churn_reel_pct', 5.4)}% · Moderate {calibration.get('Modéré', {}).get('taux_churn_reel_pct', 19.1)}% · Critical {calibration.get('Critique', {}).get('taux_churn_reel_pct', 43.0)}%
-            - **Monitored Drivers:** `{', '.join(top_drivers)}`
-            - **Champion vs Challenger Gate:** Holdout ROC-AUC must stay `>= {roc_auc:.4f}`
-            """
+            t(
+                "mlops_bullets",
+                lang=lang,
+                low=calibration.get("Faible", {}).get("taux_churn_reel_pct", 5.4),
+                mod=calibration.get("Modéré", {}).get("taux_churn_reel_pct", 19.1),
+                crit=calibration.get("Critique", {}).get("taux_churn_reel_pct", 43.0),
+                drivers=", ".join(top_drivers),
+                roc_auc=roc_auc,
+            )
         )
 
     with right_col:
-        st.subheader("Verified Field Feedback Upload")
-        uploaded = st.file_uploader(
-            "Upload Real Post-Campaign CSV (Schema Check Only — Never loads external .pkl)",
-            type=["csv"],
-        )
+        st.subheader(t("mlops_right_sub", lang=lang))
+        uploaded = st.file_uploader(t("mlops_upload_lbl", lang=lang), type=["csv"], disabled=True)
         if uploaded is not None:
             try:
                 preview_df = pd.read_csv(uploaded, nrows=5)
-                st.info(f"Preview loaded ({len(preview_df.columns)} columns). Ready for Phase 6 ETL adapter validation.")
+                st.info(t("mlops_preview_ok", lang=lang, cols=len(preview_df.columns)))
             except Exception as exc:
-                st.error(f"Invalid CSV file: {exc}")
+                st.error(t("mlops_preview_err", lang=lang, err=exc))
 
-        st.button(
-            "Run Monthly Retrain (Awaiting Phase 6 Real Field Pipeline)",
-            disabled=True,
-            width="stretch",
-        )
+        st.button(t("mlops_btn_retrain", lang=lang), disabled=True, width="stretch")
 
 
 def render_conversion_optimization() -> None:
     """Écran 7 — Aperçu Phase 6 (entonnoir Registration -> FTD -> First Bet)."""
+    lang = get_lang()
     render_page_header(
-        "Roadmap Phase 6 · Funnel Readiness",
-        "Conversion Optimization (Coming Soon)",
-        "Acquisition-to-Bet funnel architecture ready to connect once internal logs arrive",
+        t("conv_bc", lang=lang),
+        t("conv_title", lang=lang),
+        t("conv_caption", lang=lang),
     )
 
-    st.info(
-        f"**Zero Synthetic Funnel Numbers:** This module activates automatically once Primebet Zimbabwe connects internal Registration, SmilePay FTD ({', '.join(LOCAL_PAYMENTS)}), and First Bet event logs.",
-        icon=":material/power:",
-    )
+    st.info(t("conv_info", lang=lang, payments=", ".join(LOCAL_PAYMENTS)), icon=":material/power:")
 
     s1, s2, s3 = st.columns(3)
     with s1:
@@ -346,8 +392,8 @@ def render_conversion_optimization() -> None:
             f"""
             <div class="pb-card" style="background:#18181b; color:#fff; text-align:center;">
               <small style="color:#ffa400; font-weight:700;">STAGE 01</small>
-              <h3 style="margin:0.3rem 0; color:#fff;">Registration</h3>
-              <small style="color:#d4d4d8;">{MARKET_DOMAIN} account sign-up</small>
+              <h3 style="margin:0.3rem 0; color:#fff;">{html.escape(t('conv_reg', lang=lang))}</h3>
+              <small style="color:#d4d4d8;">{html.escape(t('conv_s1_sub', lang=lang, domain=MARKET_DOMAIN))}</small>
             </div>
             """,
             unsafe_allow_html=True,
@@ -357,7 +403,7 @@ def render_conversion_optimization() -> None:
             f"""
             <div class="pb-card" style="background:linear-gradient(135deg,#ffa400 0%,#e73f38 100%); color:#fff; text-align:center;">
               <small style="font-weight:700;">STAGE 02</small>
-              <h3 style="margin:0.3rem 0; color:#fff;">First Time Deposit (FTD)</h3>
+              <h3 style="margin:0.3rem 0; color:#fff;">{html.escape(t('conv_s2_title', lang=lang))}</h3>
               <small style="color:#fffbeb;">{' · '.join(LOCAL_PAYMENTS)} ({CURRENCY})</small>
             </div>
             """,
@@ -368,18 +414,34 @@ def render_conversion_optimization() -> None:
             f"""
             <div class="pb-card" style="background:#fffbeb; border:2px dashed #e73f38; text-align:center;">
               <small style="color:#e73f38; font-weight:700;">STAGE 03</small>
-              <h3 style="margin:0.3rem 0; color:#18181b;">First Bet</h3>
+              <h3 style="margin:0.3rem 0; color:#18181b;">{html.escape(t('conv_s3_title', lang=lang))}</h3>
               <small style="color:#52525b;">{PRIORITY_COMPETITION} · {BONUS_COMPETITION} · Crash ($0.10+)</small>
             </div>
             """,
             unsafe_allow_html=True,
         )
 
+    status_wait = t("conv_status_wait", lang=lang)
     schema_df = pd.DataFrame(
         [
-            {"Stage": "Registration", "Required Stream": "player_id, reg_ts_utc, channel", "Context": f"{MARKET_DOMAIN} attribution", "Status": "Awaiting Logs"},
-            {"Stage": f"FTD ({CURRENCY})", "Required Stream": "ftd_usd, smilepay_rail, status", "Context": " · ".join(LOCAL_PAYMENTS), "Status": "Awaiting Logs"},
-            {"Stage": "First Bet", "Required Stream": "first_bet_ts, vertical, stake_usd", "Context": f"Sportsbook / Crash ($0.10+ {CURRENCY})", "Status": "Awaiting Logs"},
+            {
+                t("conv_col_stage", lang=lang): t("conv_reg", lang=lang),
+                t("conv_col_stream", lang=lang): "player_id, reg_ts_utc, channel",
+                t("conv_col_context", lang=lang): t("conv_attrib", lang=lang, domain=MARKET_DOMAIN),
+                t("conv_col_status", lang=lang): status_wait,
+            },
+            {
+                t("conv_col_stage", lang=lang): f"FTD ({CURRENCY})",
+                t("conv_col_stream", lang=lang): "ftd_usd, smilepay_rail, status",
+                t("conv_col_context", lang=lang): " · ".join(LOCAL_PAYMENTS),
+                t("conv_col_status", lang=lang): status_wait,
+            },
+            {
+                t("conv_col_stage", lang=lang): t("conv_first_bet", lang=lang),
+                t("conv_col_stream", lang=lang): "first_bet_ts, vertical, stake_usd",
+                t("conv_col_context", lang=lang): t("conv_vert", lang=lang, currency=CURRENCY),
+                t("conv_col_status", lang=lang): status_wait,
+            },
         ]
     )
     st.dataframe(schema_df, width="stretch", hide_index=True)

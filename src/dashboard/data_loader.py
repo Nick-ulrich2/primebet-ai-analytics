@@ -25,6 +25,7 @@ from src.config import (
     SEGMENTED_CSV_PATH,
     get_secret,
 )
+from src.dashboard.i18n import get_lang, persona_label, t
 
 _FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
@@ -51,10 +52,20 @@ def load_churn_report() -> dict:
     return _load_json_safe(CHURN_REPORT_PATH)
 
 
-@st.cache_data(ttl=120)
-def load_live_context() -> dict:
-    """Charge les données marché collectées en direct."""
+@st.cache_data(ttl=60)
+def _load_live_context_by_mtime(file_mtime: float) -> dict:
+    """Cache les données marché indexées par timestamp de modification du fichier."""
+    _ = file_mtime
     return _load_json_safe(LIVE_CONTEXT_PATH)
+
+
+def load_live_context() -> dict:
+    """Charge les données marché collectées en direct en invalidant dès que le fichier change."""
+    try:
+        mtime = LIVE_CONTEXT_PATH.stat().st_mtime if LIVE_CONTEXT_PATH.exists() else 0.0
+    except OSError:
+        mtime = 0.0
+    return _load_live_context_by_mtime(mtime)
 
 
 @st.cache_data(ttl=300)
@@ -159,7 +170,7 @@ def is_feed_stale(scraped_at_utc: str | None, max_age_hours: int = 24) -> bool:
         return True
 
 
-def resolve_user_display_name(email: str) -> str:
+def resolve_user_display_name(email: str, lang: str | None = None) -> str:
     """Résout le nom affiché depuis la configuration utilisateur ou l'adresse email."""
     clean_email = email.strip().lower()
     raw_users = get_secret("APP_USERS_JSON")
@@ -182,14 +193,14 @@ def resolve_user_display_name(email: str) -> str:
 
     local_part = clean_email.split("@", 1)[0]
     parts = [p for p in local_part.replace(".", " ").replace("_", " ").replace("-", " ").split() if p]
-    return " ".join(p.capitalize() for p in parts) or "Authorized User"
+    return " ".join(p.capitalize() for p in parts) or t("default_user_name", lang=lang)
 
 
-def verify_workspace_credentials(email: str, passcode: str) -> tuple[bool, str]:
+def verify_workspace_credentials(email: str, passcode: str, lang: str | None = None) -> tuple[bool, str]:
     """Vérifie l'accès workspace de façon sécurisée (comparaison en temps constant)."""
     clean_email = email.strip().lower()
     if not clean_email or "@" not in clean_email:
-        return False, "Please enter a valid work email address."
+        return False, t("auth_invalid_email", lang=lang)
 
     configured_email = get_secret("APP_ACCESS_EMAIL").lower()
     configured_passcode = get_secret("APP_ACCESS_PASSCODE")
@@ -197,17 +208,17 @@ def verify_workspace_credentials(email: str, passcode: str) -> tuple[bool, str]:
     if not configured_passcode:
         # Mode démo local uniquement quand aucun passcode n'est configuré en secret
         if len(passcode.strip()) >= 4:
-            return True, "Signed in (Demo Workspace Mode)."
-        return False, "Invalid workspace credentials."
+            return True, t("auth_demo_ok", lang=lang)
+        return False, t("auth_invalid_creds", lang=lang)
 
     email_ok = True if not configured_email else hmac.compare_digest(clean_email, configured_email)
     pass_ok = hmac.compare_digest(passcode.strip(), configured_passcode)
     if email_ok and pass_ok:
-        return True, "Authenticated."
-    return False, "Invalid email or workspace passcode."
+        return True, t("auth_ok", lang=lang)
+    return False, t("auth_bad_pair", lang=lang)
 
 
-def _summarize_match_competitions(matches: list[dict]) -> tuple[dict[str, object], dict[str, object]]:
+def _summarize_match_competitions(matches: list[dict], lang: str | None = None) -> tuple[dict[str, object], dict[str, object]]:
     """Extrait les deux compétitions principales et leurs marchés de cotes depuis le flux live."""
     comp_counts = Counter(m.get("competition") for m in matches if m.get("competition"))
     ordered = [name for name, _ in comp_counts.most_common()]
@@ -228,18 +239,24 @@ def _summarize_match_competitions(matches: list[dict]) -> tuple[dict[str, object
         odds_keys = list((comp_matches[0].get("odds") or {}).keys()) if comp_matches else []
         odds_label = "/".join(odds_keys) if odds_keys else "1/X/2"
         if count == 0:
-            subtitle = "No live matches in feed"
+            subtitle = t("comp_no_matches", lang=lang)
         elif is_primary and total_matches > 0:
             share_pct = round(100.0 * count / total_matches)
-            subtitle = f"{share_pct}% of {total_matches} live matches · {odds_label}"
+            subtitle = t(
+                "comp_primary_sub",
+                lang=lang,
+                share_pct=share_pct,
+                total_matches=total_matches,
+                odds_label=odds_label,
+            )
         else:
-            subtitle = f"Bonus Coverage · {odds_label}"
+            subtitle = t("comp_secondary_sub", lang=lang, odds_label=odds_label)
         return {"name": name, "count": count, "subtitle": subtitle}
 
     return _build_comp(primary_name, True), _build_comp(secondary_name, False)
 
 
-def _summarize_promotions_and_casino(live_ctx: dict) -> dict[str, str | int]:
+def _summarize_promotions_and_casino(live_ctx: dict, lang: str | None = None) -> dict[str, str | int]:
     """Résume dynamiquement les promotions actives et les limites réelles des jeux Crash."""
     counts = live_ctx.get("metadata", {}).get("counts", {})
     promotions = live_ctx.get("promotions", [])
@@ -252,14 +269,14 @@ def _summarize_promotions_and_casino(live_ctx: dict) -> dict[str, str | int]:
             categories.append(cat)
     if any(promo.get("is_free_bet") for promo in promotions) and "Free Bet" not in categories:
         categories.append("Free Bet")
-    promo_subtitle = ", ".join(categories[:4]) if categories else "No active promo categories"
+    promo_subtitle = ", ".join(categories[:4]) if categories else t("promos_empty_sub", lang=lang)
 
     min_stakes = [float(g["min_stake_usd"]) for g in casino_games if g.get("min_stake_usd") is not None]
     max_wins = [float(g["max_win_usd"]) for g in casino_games if g.get("max_win_usd") is not None]
     if min_stakes and max_wins:
-        casino_subtitle = f"${min(min_stakes):,.2f} min · ${max(max_wins):,.0f} max"
+        casino_subtitle = t("casino_limits_sub", lang=lang, min_stake=min(min_stakes), max_win=max(max_wins))
     else:
-        casino_subtitle = "Live stake limits unavailable"
+        casino_subtitle = t("casino_empty_sub", lang=lang)
 
     return {
         "promotions_count": int(counts.get("promotions", len(promotions))),
@@ -274,8 +291,10 @@ def build_executive_overview_summary(
     churn_report: dict,
     live_ctx: dict,
     archived_briefs: list[dict] | None = None,
+    lang: str | None = None,
 ) -> dict[str, object]:
     """Calcule l'ensemble des KPI, sous-titres marché et priorités exécutives depuis les données."""
+    active_lang = lang or get_lang()
     segments = profiles.get("segments", {})
     calibration = churn_report.get("holdout_risk_calibration", {})
 
@@ -283,7 +302,11 @@ def build_executive_overview_summary(
     mod_rate = float(calibration.get("Modéré", {}).get("taux_churn_reel_pct", 0.0))
     crit_rate = float(calibration.get("Critique", {}).get("taux_churn_reel_pct", 0.0))
     lift_x = (crit_rate / low_rate) if low_rate > 0 else 0.0
-    lift_badge = f"{crit_rate:.1f}% real churn ({lift_x:.1f}x lift)" if lift_x > 0 else f"{crit_rate:.1f}% real churn"
+    lift_badge = (
+        t("kpi_crit_badge_lift", lang=active_lang, crit_rate=crit_rate, lift_x=lift_x)
+        if lift_x > 0
+        else t("kpi_crit_badge_nolift", lang=active_lang, crit_rate=crit_rate)
+    )
 
     ranked_segments = sorted(
         segments.items(),
@@ -291,7 +314,7 @@ def build_executive_overview_summary(
         reverse=True,
     )
     top_seg_key, top_seg = ranked_segments[0] if ranked_segments else ("", {})
-    top_seg_label = PERSONA_LABELS_EN.get(top_seg_key, top_seg_key or "Top Cohort")
+    top_seg_label = persona_label(top_seg_key, lang=active_lang) if top_seg_key else "Top Cohort"
     top_critical = int(top_seg.get("joueurs_risque_critique", 0))
     total_critical = sum(int(s.get("joueurs_risque_critique", 0)) for s in segments.values())
 
@@ -301,41 +324,64 @@ def build_executive_overview_summary(
     vip_crit_pct = float(vip_seg.get("part_risque_critique_pct", 0.0))
 
     matches = live_ctx.get("football_matches", [])
-    primary_comp, secondary_comp = _summarize_match_competitions(matches)
-    market_extra = _summarize_promotions_and_casino(live_ctx)
+    primary_comp, secondary_comp = _summarize_match_competitions(matches, lang=active_lang)
+    market_extra = _summarize_promotions_and_casino(live_ctx, lang=active_lang)
 
     latest_brief = (archived_briefs or [None])[0]
     active_lever = (latest_brief or {}).get("lever") or DEFAULT_LEVER
 
-    vip_tail = (
-        f", and protect the **{vip_critical:,} VIP Critical** cohort"
-        if vip_critical > 0
-        else ""
-    )
+    vip_tail = t("vip_tail", lang=active_lang, vip_critical=vip_critical) if vip_critical > 0 else ""
 
     if latest_brief:
         brief_seg_key = latest_brief.get("target_segment") or top_seg_key
-        brief_seg_label = PERSONA_LABELS_EN.get(brief_seg_key, brief_seg_key or top_seg_label)
+        brief_seg_label = persona_label(brief_seg_key, lang=active_lang) if brief_seg_key else top_seg_label
         eligible = latest_brief.get("eligible_critical_players")
         rg_excl = latest_brief.get("responsible_gambling_excluded_count")
         anchor_comp = latest_brief.get("anchor_competition") or primary_comp["name"]
-        cohort_phrase = (
-            f"**{int(eligible):,} eligible {brief_seg_label}** critical players"
-            + (f" ({int(rg_excl):,} RG-excluded)" if rg_excl is not None else "")
-            if eligible is not None
-            else f"**{top_critical:,} {brief_seg_label}** critical cohort"
-        )
+        if eligible is not None and rg_excl is not None:
+            cohort_phrase = t(
+                "cohort_eligible_rg",
+                lang=active_lang,
+                eligible=int(eligible),
+                seg_label=brief_seg_label,
+                rg_excl=int(rg_excl),
+            )
+        elif eligible is not None:
+            cohort_phrase = t(
+                "cohort_eligible_only",
+                lang=active_lang,
+                eligible=int(eligible),
+                seg_label=brief_seg_label,
+            )
+        else:
+            cohort_phrase = t(
+                "cohort_fallback",
+                lang=active_lang,
+                top_critical=top_critical,
+                seg_label=brief_seg_label,
+            )
         tail = "" if brief_seg_key == "VIP / High-Rollers à Sécuriser" else vip_tail
-        priority_message = (
-            f"**Executive Priority (Latest AI Brief):** Deploy **{active_lever} ({CURRENCY})** "
-            f"on {cohort_phrase} anchored on **{anchor_comp}**{tail}."
+        priority_message = t(
+            "priority_with_brief",
+            lang=active_lang,
+            lever=active_lever,
+            currency=CURRENCY,
+            cohort_phrase=cohort_phrase,
+            anchor_comp=anchor_comp,
+            tail=tail,
         )
     else:
         tail = "" if top_seg_key == "VIP / High-Rollers à Sécuriser" else vip_tail
-        priority_message = (
-            f"**Executive Priority:** Target the **{top_critical:,} {top_seg_label}** critical cohort "
-            f"with **{active_lever} ({CURRENCY})** anchored on **{primary_comp['name']}** ({primary_comp['count']} live matches, "
-            f"excluding Responsible Gambling accounts){tail}."
+        priority_message = t(
+            "priority_no_brief",
+            lang=active_lang,
+            top_critical=top_critical,
+            top_seg_label=top_seg_label,
+            lever=active_lever,
+            currency=CURRENCY,
+            comp_name=primary_comp["name"],
+            comp_count=primary_comp["count"],
+            tail=tail,
         )
 
     return {

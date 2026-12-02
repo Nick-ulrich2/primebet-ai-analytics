@@ -10,12 +10,10 @@ import streamlit as st
 
 from src.config import (
     CURRENCY,
-    LOCAL_PAYMENTS,
     LOGO_PATH,
     MARKET_DOMAIN,
     MARKET_NAME,
     PERSONA_LABELS_EN,
-    RISK_LABELS_EN,
 )
 from src.dashboard.data_loader import (
     build_executive_overview_summary,
@@ -29,12 +27,22 @@ from src.dashboard.data_loader import (
     resolve_user_display_name,
     verify_workspace_credentials,
 )
+from src.dashboard.i18n import (
+    get_lang,
+    persona_label,
+    render_language_switcher,
+    risk_label,
+    t,
+)
 from src.dashboard.styles import render_kpi_card, render_page_header
 
 
 def render_sign_in() -> None:
-    """Écran 0 — Connexion Workspace + marché Primebet Zimbabwe (USD)."""
-    _, center_col, _ = st.columns([1, 1.35, 1])
+    """Écran 0 — Connexion Workspace + sélecteur de langue FR/EN."""
+    lang = get_lang()
+    _, center_col, lang_col = st.columns([1, 1.35, 1])
+    with lang_col:
+        render_language_switcher("signin")
     with center_col:
         st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
         if LOGO_PATH.exists():
@@ -46,7 +54,7 @@ def render_sign_in() -> None:
             f"""
             <div style="text-align:center; margin-bottom: 0.9rem;">
               <h2 style="margin:0; font-weight:800; color:#18181b;">Primebet AI Analytics</h2>
-              <div style="font-size:0.85rem; color:#71717a;">DME Systems · Decision Intelligence Suite</div>
+              <div style="font-size:0.85rem; color:#71717a;">{html.escape(t("signin_subtitle", lang=lang))}</div>
             </div>
             <div class="pb-market-chip">ZW · {html.escape(MARKET_NAME)}</div>
             """,
@@ -54,25 +62,25 @@ def render_sign_in() -> None:
         )
 
         with st.form("workspace_sign_in"):
-            email = st.text_input("Work Email", value="", placeholder="name@example.com")
+            email = st.text_input(t("signin_email_label", lang=lang), value="", placeholder="name@example.com")
             passcode = st.text_input(
-                "Access Passcode",
+                t("signin_passcode_label", lang=lang),
                 type="password",
-                placeholder="Enter workspace passcode",
+                placeholder=t("signin_passcode_placeholder", lang=lang),
             )
             submitted = st.form_submit_button(
-                "Sign In to Executive Workspace →",
+                t("signin_submit", lang=lang),
                 type="primary",
                 width="stretch",
             )
 
         if submitted:
-            ok, msg = verify_workspace_credentials(email, passcode)
+            ok, msg = verify_workspace_credentials(email, passcode, lang=lang)
             if ok:
                 clean_email = email.strip()
                 st.session_state["authenticated"] = True
                 st.session_state["user_email"] = clean_email
-                st.session_state["user_name"] = resolve_user_display_name(clean_email)
+                st.session_state["user_name"] = resolve_user_display_name(clean_email, lang=lang)
                 st.rerun()
             else:
                 st.error(msg)
@@ -80,6 +88,7 @@ def render_sign_in() -> None:
 
 def render_executive_overview() -> None:
     """Écran 1 — Santé Globale, lift calculé dynamiquement et résumé marché/briefs."""
+    lang = get_lang()
     profiles = load_cluster_profiles()
     churn_report = load_churn_report()
     live_ctx = load_live_context()
@@ -98,6 +107,7 @@ def render_executive_overview() -> None:
         churn_report=churn_report,
         live_ctx=live_ctx,
         archived_briefs=archived_briefs,
+        lang=lang,
     )
 
     live_meta = live_ctx.get("metadata", {})
@@ -109,27 +119,39 @@ def render_executive_overview() -> None:
     with h_col:
         render_page_header(
             "",
-            "Executive Overview",
-            f"{total_players:,} active players scored · {unique_train:,} unique profiles in Churn training · Holdout ROC-AUC {roc_auc:.4f}",
+            t("exec_title", lang=lang),
+            t(
+                "exec_caption",
+                lang=lang,
+                total_players=total_players,
+                unique_train=unique_train,
+                roc_auc=roc_auc,
+            ),
         )
     with b_col:
         is_fresh_live = live_status == "live" and not stale
         tone = "live-pulse" if is_fresh_live else ("live" if live_status == "live" else "amber")
-        label = "LIVE" if live_status == "live" else str(live_status).upper()
+        label = t("status_live", lang=lang) if live_status == "live" else str(live_status).upper()
         if stale and live_status == "live":
-            label = "LIVE (STALE >24H)"
+            label = t("status_stale", lang=lang)
         dot_html = "<span class='pb-live-dot'></span>" if live_status == "live" else ""
+        prefix = t("market_feed_prefix", lang=lang)
         st.markdown(
-            f"<div style='text-align:right; padding-top:0.8rem;'><span class='pb-pill {tone}'>{dot_html}Market Feed: {html.escape(label)}</span></div>",
+            f"<div style='text-align:right; padding-top:0.8rem;'><span class='pb-pill {tone}'>{dot_html}{html.escape(prefix)}: {html.escape(label)}</span></div>",
             unsafe_allow_html=True,
         )
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        render_kpi_card("Scored Player Base", f"{total_players:,}", f"{unique_train:,} train profiles", "ink")
+        render_kpi_card(
+            t("kpi_base_label", lang=lang),
+            f"{total_players:,}",
+            t("kpi_base_badge", lang=lang, unique_train=unique_train),
+            "ink",
+        )
     with c2:
         render_kpi_card(
-            "Total Critical Risk",
+            t("kpi_crit_label", lang=lang),
             f"{int(summary['total_critical']):,}",
             str(summary["lift_badge"]),
             "red",
@@ -139,18 +161,23 @@ def render_executive_overview() -> None:
     with c3:
         top_title = str(summary["top_seg_label"]).split(" ")[0]
         render_kpi_card(
-            f"{top_title} Critical (#1)",
+            t("kpi_top_label", lang=lang, top_title=top_title),
             f"{int(summary['top_critical']):,}",
-            f"Lever: {summary['active_lever']}",
+            t("kpi_top_badge", lang=lang, lever=summary["active_lever"]),
             "amber",
             "amber",
             "#b45309",
         )
     with c4:
         render_kpi_card(
-            "VIP Critical (Protect)",
+            t("kpi_vip_label", lang=lang),
             f"{int(summary['vip_critical']):,}",
-            f"{summary['vip_crit_pct']}% of {int(summary['vip_total']):,} VIPs",
+            t(
+                "kpi_vip_badge",
+                lang=lang,
+                vip_crit_pct=summary["vip_crit_pct"],
+                vip_total=int(summary["vip_total"]),
+            ),
             "ink",
             "amber",
         )
@@ -159,11 +186,14 @@ def render_executive_overview() -> None:
     left_col, right_col = st.columns([1.42, 1])
 
     with left_col:
-        st.subheader("Calibrated Churn Risk Tiers — Observed Churn Rate")
+        st.subheader(t("churn_chart_sub", lang=lang))
+        t_low = t("tier_low", lang=lang)
+        t_mod = t("tier_mod", lang=lang)
+        t_crit = t("tier_crit", lang=lang)
         tier_rows = [
-            {"Tier": "Low Risk", "Observed Churn (%)": summary["low_rate"], "Color": "#16a34a"},
-            {"Tier": "Moderate Risk", "Observed Churn (%)": summary["mod_rate"], "Color": "#ffa400"},
-            {"Tier": "Critical Risk", "Observed Churn (%)": summary["crit_rate"], "Color": "#e73f38"},
+            {"Tier": t_low, "Observed Churn (%)": summary["low_rate"], "Color": "#16a34a"},
+            {"Tier": t_mod, "Observed Churn (%)": summary["mod_rate"], "Color": "#ffa400"},
+            {"Tier": t_crit, "Observed Churn (%)": summary["crit_rate"], "Color": "#e73f38"},
         ]
         tier_df = pd.DataFrame(tier_rows)
         y_max = max(52.0, float(summary["crit_rate"]) + 10.0)
@@ -171,10 +201,17 @@ def render_executive_overview() -> None:
             alt.Chart(tier_df)
             .mark_bar(cornerRadiusTopLeft=6, cornerRadiusTopRight=6, size=56)
             .encode(
-                x=alt.X("Tier:N", sort=["Low Risk", "Moderate Risk", "Critical Risk"], axis=alt.Axis(labelAngle=0, title=None)),
-                y=alt.Y("Observed Churn (%):Q", scale=alt.Scale(domain=[0, y_max]), title="Actual Holdout Churn (%)"),
+                x=alt.X("Tier:N", sort=[t_low, t_mod, t_crit], axis=alt.Axis(labelAngle=0, title=None)),
+                y=alt.Y(
+                    "Observed Churn (%):Q",
+                    scale=alt.Scale(domain=[0, y_max]),
+                    title=t("y_holdout_churn", lang=lang),
+                ),
                 color=alt.Color("Color:N", scale=None, legend=None),
-                tooltip=["Tier", "Observed Churn (%)"],
+                tooltip=[
+                    alt.Tooltip("Tier:N", title=t("col_tier", lang=lang)),
+                    alt.Tooltip("Observed Churn (%):Q", title=t("col_obs_churn", lang=lang)),
+                ],
             )
             .properties(height=250)
         )
@@ -182,24 +219,23 @@ def render_executive_overview() -> None:
             text=alt.Text("Observed Churn (%):Q", format=".1f")
         )
         st.altair_chart(chart + text_labels, width="stretch")
-        lift_caption = (
-            f"Scores represent priority rankings ({summary['lift_x']:.1f}x lift between Low and Critical)."
-            if float(summary["lift_x"]) > 0
-            else "Scores represent calibrated churn priority rankings."
-        )
-        st.caption(f"HistGradientBoostingClassifier (balanced) · Holdout ROC-AUC: {roc_auc:.4f} · {lift_caption}")
+        if float(summary["lift_x"]) > 0:
+            st.caption(t("churn_caption_lift", lang=lang, roc_auc=roc_auc, lift_x=float(summary["lift_x"])))
+        else:
+            st.caption(t("churn_caption_nolift", lang=lang, roc_auc=roc_auc))
 
     with right_col:
-        st.subheader("Live Market Collector")
+        st.subheader(t("live_collector_sub", lang=lang))
         primary_comp = summary["primary_comp"]
         secondary_comp = summary["secondary_comp"]
-        st.caption(f"Live Data · {MARKET_DOMAIN} · {(scraped_at or 'N/A')[:19].replace('T', ' ')} UTC")
+        ts_clean = (scraped_at or "N/A")[:19].replace("T", " ")
+        st.caption(t("live_data_caption", lang=lang, domain=MARKET_DOMAIN, ts=ts_clean))
         st.markdown(
             f"""
-            <div class="pb-card"><strong>{html.escape(str(primary_comp['name']))}</strong> <span class="pb-pill red" style="float:right;">{int(primary_comp['count'])} Matches</span><br/><small style="color:#b45309;">{html.escape(str(primary_comp['subtitle']))}</small></div>
-            <div class="pb-card"><strong>{html.escape(str(secondary_comp['name']))}</strong> <span class="pb-pill" style="float:right;">{int(secondary_comp['count'])} Matches</span><br/><small style="color:#71717a;">{html.escape(str(secondary_comp['subtitle']))}</small></div>
-            <div class="pb-card"><strong>Active Promotions</strong> <span class="pb-pill" style="float:right;">{int(summary['promotions_count'])} Offers</span><br/><small style="color:#71717a;">{html.escape(str(summary['promotions_subtitle']))}</small></div>
-            <div class="pb-card"><strong>Crash Games ({CURRENCY})</strong> <span class="pb-pill amber" style="float:right;">{int(summary['casino_count'])} Titles</span><br/><small style="color:#71717a;">{html.escape(str(summary['casino_subtitle']))}</small></div>
+            <div class="pb-card"><strong>{html.escape(str(primary_comp['name']))}</strong> <span class="pb-pill red" style="float:right;">{html.escape(t('matches_pill', lang=lang, count=int(primary_comp['count'])))}</span><br/><small style="color:#b45309;">{html.escape(str(primary_comp['subtitle']))}</small></div>
+            <div class="pb-card"><strong>{html.escape(str(secondary_comp['name']))}</strong> <span class="pb-pill" style="float:right;">{html.escape(t('matches_pill', lang=lang, count=int(secondary_comp['count'])))}</span><br/><small style="color:#71717a;">{html.escape(str(secondary_comp['subtitle']))}</small></div>
+            <div class="pb-card"><strong>{html.escape(t('promos_title', lang=lang))}</strong> <span class="pb-pill" style="float:right;">{html.escape(t('promos_pill', lang=lang, count=int(summary['promotions_count'])))}</span><br/><small style="color:#71717a;">{html.escape(str(summary['promotions_subtitle']))}</small></div>
+            <div class="pb-card"><strong>{html.escape(t('crash_title', lang=lang, currency=CURRENCY))}</strong> <span class="pb-pill amber" style="float:right;">{html.escape(t('crash_pill', lang=lang, count=int(summary['casino_count'])))}</span><br/><small style="color:#71717a;">{html.escape(str(summary['casino_subtitle']))}</small></div>
             """,
             unsafe_allow_html=True,
         )
@@ -209,6 +245,7 @@ def render_executive_overview() -> None:
 
 def render_player_personas() -> None:
     """Écran 2 — Comparatif des 4 Personas K-Means."""
+    lang = get_lang()
     profiles = load_cluster_profiles()
     meta = profiles.get("_metadata", {})
     segments = profiles.get("segments", {})
@@ -218,13 +255,27 @@ def render_player_personas() -> None:
 
     render_page_header(
         "",
-        "Player Personas",
-        f"{total_players:,} players segmented · Silhouette Score: {silhouette:.4f} · Total Critical: {total_critical:,}",
+        t("personas_title", lang=lang),
+        t(
+            "personas_caption",
+            lang=lang,
+            total_players=total_players,
+            silhouette=silhouette,
+            total_critical=total_critical,
+        ),
     )
+
+    ordered_keys = [
+        "Parieurs Sportifs Fidèles",
+        "Parieurs Sportifs Volatils (À Fidéliser)",
+        "Passionnés Casino & Crash Games",
+        "VIP / High-Rollers à Sécuriser",
+    ]
+    domain_labels = [persona_label(k, lang=lang) for k in ordered_keys]
 
     comp_rows = [
         {
-            "Segment": PERSONA_LABELS_EN.get(k, k),
+            "Segment": persona_label(k, lang=lang),
             "Share (%)": v.get("part_base_pct", 0.0),
             "Order": idx,
         }
@@ -240,115 +291,133 @@ def render_player_personas() -> None:
                 color=alt.Color(
                     "Segment:N",
                     scale=alt.Scale(
-                        domain=["Loyal Sports Bettors", "Volatile Sports Bettors", "Casino & Crash Passionates", "VIP / High-Rollers"],
+                        domain=domain_labels,
                         range=["#18181b", "#ffa400", "#71717a", "#e73f38"],
                     ),
                 ),
-                tooltip=["Segment", "Share (%)"],
+                tooltip=[
+                    alt.Tooltip("Segment:N", title=t("col_segment", lang=lang)),
+                    alt.Tooltip("Share (%):Q", title=t("col_share", lang=lang)),
+                ],
             )
             .properties(height=75)
         )
         st.altair_chart(comp_chart, width="stretch")
 
-    ordered_keys = [
-        "Parieurs Sportifs Fidèles",
-        "Parieurs Sportifs Volatils (À Fidéliser)",
-        "Passionnés Casino & Crash Games",
-        "VIP / High-Rollers à Sécuriser",
-    ]
     cols = st.columns(2)
     for idx, key in enumerate(ordered_keys):
         seg = segments.get(key, {})
-        en_name = PERSONA_LABELS_EN.get(key, key)
+        disp_name = persona_label(key, lang=lang)
         is_volatile = "Volatils" in key
         is_vip = "VIP" in key
         card_cls = "pb-card highlight" if is_volatile else ("pb-card vip" if is_vip else "pb-card")
-        badge = "PRIORITY #1" if is_volatile else ("PROTECT" if is_vip else "CORE")
+        badge = t("badge_priority", lang=lang) if is_volatile else (t("badge_protect", lang=lang) if is_vip else t("badge_core", lang=lang))
         badge_cls = "amber" if is_volatile else ("red" if is_vip else "")
+        crit_count = int(seg.get("joueurs_risque_critique", 0))
 
         with cols[idx % 2]:
             st.markdown(
                 f"""
                 <div class="{card_cls}">
                   <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <strong>{idx + 1}. {html.escape(en_name)}</strong>
-                    <span class="pb-pill {badge_cls}">{badge} · {seg.get('part_base_pct', 0)}%</span>
+                    <strong>{idx + 1}. {html.escape(disp_name)}</strong>
+                    <span class="pb-pill {badge_cls}">{html.escape(badge)} · {seg.get('part_base_pct', 0)}%</span>
                   </div>
                   <div style="display:flex; justify-content:space-between; align-items:baseline; margin:0.55rem 0;">
-                    <span style="font-size:1.4rem; font-weight:800;">{int(seg.get('nb_joueurs', 0)):,} <small style="font-weight:500; color:#71717a;">players</small></span>
-                    <span class="pb-pill red">{int(seg.get('joueurs_risque_critique', 0)):,} Critical ({seg.get('part_risque_critique_pct', 0)}%)</span>
+                    <span style="font-size:1.4rem; font-weight:800;">{int(seg.get('nb_joueurs', 0)):,} <small style="font-weight:500; color:#71717a;">{html.escape(t('players_unit', lang=lang))}</small></span>
+                    <span class="pb-pill red">{html.escape(t('critical_pill', lang=lang, count=crit_count, pct=seg.get('part_risque_critique_pct', 0)))}</span>
                   </div>
                   <div style="font-size:0.84rem; color:#52525b;">
-                    Avg Stake: <strong>{seg.get('mise_moyenne', 0)} {CURRENCY} ref</strong> · Avg GGR: <strong>{seg.get('ggr_moyen', 0)}</strong><br/>
-                    Top Vertical: <strong>{html.escape(str(seg.get('produit_principal', '')))}</strong>
+                    {t('persona_metrics', lang=lang, stake=seg.get('mise_moyenne', 0), currency=CURRENCY, ggr=seg.get('ggr_moyen', 0), vertical=html.escape(str(seg.get('produit_principal', ''))))}
                   </div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            if is_volatile:
-                b1, b2 = st.columns(2)
-                with b1:
-                    if st.button("Target 504 in Churn →", key="btn_go_churn", type="primary", width="stretch"):
-                        st.session_state["churn_preset"] = "volatile_critical"
-                        st.session_state["nav_page"] = ":material/warning: Churn Alert Center"
-                        st.rerun()
-                with b2:
-                    if st.button("Generate Free Bet Brief", key="btn_go_brief", width="stretch"):
-                        st.session_state["nav_page"] = ":material/psychology: AI Strategist"
-                        st.rerun()
+            b1, b2 = st.columns(2)
+            with b1:
+                if st.button(
+                    t("btn_target_churn", lang=lang, count=crit_count),
+                    key=f"btn_go_churn_{idx}",
+                    type="primary" if is_volatile else "secondary",
+                    width="stretch",
+                ):
+                    st.session_state["pending_churn_persona"] = key
+                    st.session_state["pending_churn_risk"] = "Critique"
+                    st.session_state["pending_nav_page"] = "churn"
+                    st.rerun()
+            with b2:
+                suggested_lever = (
+                    "VIP High-Touch Retention"
+                    if is_vip
+                    else ("Cashback Freebet" if "Casino" in key else "Free Bets")
+                )
+                if st.button(t("btn_gen_brief", lang=lang), key=f"btn_go_brief_{idx}", width="stretch"):
+                    st.session_state["pending_ai_persona"] = key
+                    st.session_state["pending_ai_lever"] = suggested_lever
+                    st.session_state["pending_nav_page"] = "strategist"
+                    st.rerun()
 
 
 def render_churn_alert_center() -> None:
     """Écran 3 — Filtres Segment × Risque, Jeu Responsable & Export CSV sécurisé."""
+    lang = get_lang()
     df = load_players_df()
     churn_report = load_churn_report()
     if df.empty:
-        st.error("Segmented player dataset not found.")
+        st.error(t("dataset_missing", lang=lang))
         return
 
-    roc_auc = churn_report.get("metrics_holdout_unseen", {}).get("test_roc_auc", 0.0)
-    top_drivers = list(churn_report.get("top_churn_drivers_auc_drop", {}).keys())[:3]
+    top_drivers = list((churn_report.get("top_churn_drivers_auc_drop") or {}).items())[:3]
     render_page_header(
-        f"HistGradientBoostingClassifier (balanced) · ROC-AUC {roc_auc:.4f}",
-        "Churn Alert Center",
-        f"Prioritized churn alerts across {len(df):,} scored players · Priority index (not raw individual probability) · Export in {CURRENCY}",
+        "",
+        t("churn_title", lang=lang),
+        t("churn_caption", lang=lang, total=len(df), currency=CURRENCY),
     )
 
-    # Presets 1-clic
-    st.markdown("**1-Click CRM Presets**")
-    p1, p2, p3 = st.columns(3)
-    if p1.button(":material/bolt: 504 Volatile Critical", type="primary", width="stretch"):
-        st.session_state["churn_preset"] = "volatile_critical"
-    if p2.button(":material/workspace_premium: 77 VIP Critical (Protect)", width="stretch"):
-        st.session_state["churn_preset"] = "vip_critical"
-    if p3.button("All 1,178 Critical", width="stretch"):
-        st.session_state["churn_preset"] = "all_critical"
+    persona_keys = ["__all__"] + list(PERSONA_LABELS_EN.keys())
+    risk_keys = ["__all__", "Critique", "Modéré", "Faible"]
 
-    preset = st.session_state.get("churn_preset", "volatile_critical")
-    persona_options = ["All"] + list(PERSONA_LABELS_EN.values())
-    risk_options = ["All", "Critical", "Moderate", "Low"]
+    if "churn_persona_filter" not in st.session_state or st.session_state["churn_persona_filter"] not in persona_keys:
+        st.session_state["churn_persona_filter"] = "Parieurs Sportifs Volatils (À Fidéliser)"
+    if "churn_risk_filter" not in st.session_state or st.session_state["churn_risk_filter"] not in risk_keys:
+        st.session_state["churn_risk_filter"] = "Critique"
 
-    default_persona = "Volatile Sports Bettors" if preset == "volatile_critical" else ("VIP / High-Rollers" if preset == "vip_critical" else "All")
-    default_risk = "Critical"
+    pending_persona = st.session_state.pop("pending_churn_persona", None)
+    if pending_persona in persona_keys:
+        st.session_state["churn_persona_filter"] = pending_persona
+    pending_risk = st.session_state.pop("pending_churn_risk", None)
+    if pending_risk in risk_keys:
+        st.session_state["churn_risk_filter"] = pending_risk
 
     f1, f2, f3 = st.columns(3)
-    selected_persona = f1.selectbox("Persona Segment", persona_options, index=persona_options.index(default_persona))
-    selected_risk = f2.selectbox("Risk Tier", risk_options, index=risk_options.index(default_risk))
-    payment_options = ["All"] + sorted(df["payment_method"].dropna().unique().tolist())
-    selected_payment = f3.selectbox("Payment Rail", payment_options)
-
-    exclude_rg = st.checkbox(
-        "Exclude Responsible Gambling flagged players (`responsible_gambling_flag == 'Yes'`) — Mandatory iGaming Compliance",
-        value=True,
+    selected_persona = f1.selectbox(
+        t("filter_persona", lang=lang),
+        persona_keys,
+        key="churn_persona_filter",
+        format_func=lambda k: t("filter_all", lang=lang) if k == "__all__" else persona_label(k, lang=lang),
+    )
+    selected_risk = f2.selectbox(
+        t("filter_risk", lang=lang),
+        risk_keys,
+        key="churn_risk_filter",
+        format_func=lambda k: t("filter_all", lang=lang) if k == "__all__" else risk_label(k, lang=lang),
+    )
+    payment_options = ["__all__"] + sorted(df["payment_method"].dropna().unique().tolist())
+    selected_payment = f3.selectbox(
+        t("filter_payment", lang=lang),
+        payment_options,
+        format_func=lambda k: t("filter_all", lang=lang) if k == "__all__" else str(k),
     )
 
+    exclude_rg = st.checkbox(t("rg_checkbox", lang=lang), value=True)
+
     filtered = df.copy()
-    if selected_persona != "All":
-        filtered = filtered[filtered["persona_en"] == selected_persona]
-    if selected_risk != "All":
-        filtered = filtered[filtered["risk_tier_en"] == selected_risk]
-    if selected_payment != "All":
+    if selected_persona != "__all__":
+        filtered = filtered[filtered["persona"] == selected_persona]
+    if selected_risk != "__all__":
+        filtered = filtered[filtered["churn_risk_level"] == selected_risk]
+    if selected_payment != "__all__":
         filtered = filtered[filtered["payment_method"] == selected_payment]
 
     rg_flagged_count = int((filtered["responsible_gambling_flag"] == "Yes").sum()) if "responsible_gambling_flag" in filtered.columns else 0
@@ -357,32 +426,31 @@ def render_churn_alert_center() -> None:
 
     if rg_flagged_count > 0:
         if exclude_rg:
-            st.info(
-                f"**Responsible Gambling Safeguard:** **{rg_flagged_count}** players flagged under Responsible Gambling were excluded from this CRM targeting view (**{len(filtered):,}** eligible remaining).",
-                icon=":material/shield:",
-            )
+            st.info(t("rg_info", lang=lang, rg_count=rg_flagged_count, remaining=len(filtered)), icon=":material/shield:")
         else:
-            st.warning(
-                f"**Compliance Warning:** **{rg_flagged_count}** Responsible Gambling flagged players are currently visible. Do not include them in Free Bet promotions.",
-                icon=":material/warning:",
-            )
+            st.warning(t("rg_warn", lang=lang, rg_count=rg_flagged_count), icon=":material/warning:")
 
-    # Top 3 Drivers
     d_cols = st.columns(3)
-    driver_notes = ["Top Model Predictor", "Inactivity Decay", "Payment Friction"]
-    for idx, driver in enumerate(top_drivers):
+    for idx, (driver, impact_val) in enumerate(top_drivers):
         with d_cols[idx]:
-            render_kpi_card(f"Churn Driver #{idx + 1}", driver, driver_notes[idx], "red" if idx == 0 else ("amber" if idx == 1 else "ink"))
+            render_kpi_card(
+                t("driver_card_title", lang=lang, idx=idx + 1),
+                driver,
+                t("driver_impact", lang=lang, val=float(impact_val)),
+                "red" if idx == 0 else ("amber" if idx == 1 else "ink"),
+            )
 
     export_df = prepare_crm_export_df(filtered.sort_values("churn_risk_score_pct", ascending=False))
-    st.markdown(f"**Filtered Cohort:** `{len(export_df):,}` players · Sorted by Priority Risk Index")
+    st.markdown(t("filtered_cohort", lang=lang, count=len(export_df)))
     st.dataframe(export_df.head(250), width="stretch", hide_index=True)
 
     csv_bytes = export_df.to_csv(index=False).encode("utf-8")
+    persona_slug = "all" if selected_persona == "__all__" else PERSONA_LABELS_EN.get(selected_persona, "segment").lower().replace(" ", "_").replace("/", "_")
+    risk_slug = "all" if selected_risk == "__all__" else risk_label(selected_risk, lang="en").lower()
     st.download_button(
-        label=f":material/download: Download CRM List (CSV · {len(export_df):,} eligible players)",
+        label=t("btn_download_csv", lang=lang, count=len(export_df)),
         data=csv_bytes,
-        file_name=f"primebet_crm_{selected_persona.lower().replace(' ', '_')}_{selected_risk.lower()}.csv",
+        file_name=f"primebet_crm_{persona_slug}_{risk_slug}.csv",
         mime="text/csv",
         type="primary",
     )

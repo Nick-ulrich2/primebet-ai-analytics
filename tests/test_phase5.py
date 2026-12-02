@@ -2,17 +2,35 @@
 
 from __future__ import annotations
 
+import json
 import os
+import tempfile
 import unittest
+from datetime import datetime, timezone
+from pathlib import Path
 from unittest.mock import patch
 
 import pandas as pd
 
 from src import config
+from src.collector import scheduler
 from src.dashboard import data_loader
 
 
 class TestPhase5Dashboard(unittest.TestCase):
+    _prev_disable_auto: str | None = None
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls._prev_disable_auto = os.environ.get("PRIMEBET_DISABLE_AUTO_SCRAPE")
+        os.environ["PRIMEBET_DISABLE_AUTO_SCRAPE"] = "1"
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        if cls._prev_disable_auto is None:
+            os.environ.pop("PRIMEBET_DISABLE_AUTO_SCRAPE", None)
+        else:
+            os.environ["PRIMEBET_DISABLE_AUTO_SCRAPE"] = cls._prev_disable_auto
     def test_config_market_and_palette(self) -> None:
         self.assertEqual(config.CURRENCY, "USD")
         self.assertEqual(config.RETRAINING_CADENCE, "Monthly")
@@ -167,9 +185,91 @@ class TestPhase5Dashboard(unittest.TestCase):
         at.run()
         self.assertFalse(at.exception)
 
-        for option in at.sidebar.radio[0].options:
-            at.sidebar.radio[0].set_value(option).run()
-            self.assertFalse(at.exception, f"Erreur sur l'écran {option}: {at.exception}")
+        for lang_code in ("en", "fr"):
+            at.session_state["lang"] = lang_code
+            at.run()
+            self.assertFalse(at.exception, f"Erreur auth/overview ({lang_code}): {at.exception}")
+            for option in at.sidebar.radio[0].options:
+                at.sidebar.radio[0].set_value(option).run()
+                self.assertFalse(at.exception, f"Erreur sur l'écran {option} ({lang_code}): {at.exception}")
+
+    def test_language_switcher_toggles_between_en_and_fr(self) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        at = AppTest.from_file(str(config.PROJECT_ROOT / "app.py"), default_timeout=15).run()
+        self.assertEqual(at.session_state["lang"], "en")
+        at.button(key="signin_lang_switch").click().run()
+        self.assertEqual(at.session_state["lang"], "fr")
+        at.session_state["authenticated"] = True
+        at.run()
+        at.button(key="sidebar_lang_switch").click().run()
+        self.assertEqual(at.session_state["lang"], "en")
+
+    def test_persona_card_action_buttons_navigate_and_preselect(self) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        expected_personas = [
+            "Parieurs Sportifs Fidèles",
+            "Parieurs Sportifs Volatils (À Fidéliser)",
+            "Passionnés Casino & Crash Games",
+            "VIP / High-Rollers à Sécuriser",
+        ]
+        for idx, expected_key in enumerate(expected_personas):
+            at = AppTest.from_file(str(config.PROJECT_ROOT / "app.py"), default_timeout=15).run()
+            at.session_state["authenticated"] = True
+            at.run()
+            at.sidebar.radio[0].set_value("personas").run()
+            at.button(key=f"btn_go_churn_{idx}").click().run()
+            self.assertFalse(at.exception, f"Erreur Churn btn_{idx}: {at.exception}")
+            self.assertEqual(at.session_state["nav_page"], "churn")
+            self.assertEqual(at.session_state["churn_persona_filter"], expected_key)
+
+            at.sidebar.radio[0].set_value("personas").run()
+            at.button(key=f"btn_go_brief_{idx}").click().run()
+            self.assertFalse(at.exception, f"Erreur Brief btn_{idx}: {at.exception}")
+            self.assertEqual(at.session_state["nav_page"], "strategist")
+            self.assertEqual(at.session_state["ai_persona_select"], expected_key)
+
+    def test_background_scheduler_runs_only_when_stale(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tmp_path = Path(tmpdir) / "live.json"
+            self.assertTrue(scheduler.should_auto_scrape(tmp_path, max_age_hours=6.0))
+
+            fresh_payload = {
+                "metadata": {"scraped_at_utc": datetime.now(timezone.utc).isoformat()}
+            }
+            tmp_path.write_text(json.dumps(fresh_payload), encoding="utf-8")
+            self.assertFalse(scheduler.should_auto_scrape(tmp_path, max_age_hours=6.0))
+            called = []
+            res_fresh = scheduler.run_scrape_if_due(
+                output_path=tmp_path,
+                max_age_hours=6.0,
+                scrape_fn=lambda: called.append("ran") or {"ok": True},
+            )
+            self.assertIsNone(res_fresh)
+            self.assertEqual(called, [])
+
+            stale_payload = {"metadata": {"scraped_at_utc": "2020-01-01T00:00:00+00:00"}}
+            tmp_path.write_text(json.dumps(stale_payload), encoding="utf-8")
+            self.assertTrue(scheduler.should_auto_scrape(tmp_path, max_age_hours=6.0))
+            res_stale = scheduler.run_scrape_if_due(
+                output_path=tmp_path,
+                max_age_hours=6.0,
+                scrape_fn=lambda: called.append("ran") or {"ok": True},
+            )
+            self.assertEqual(res_stale, {"ok": True})
+            self.assertEqual(called, ["ran"])
+            self.assertFalse(scheduler.ensure_background_scrape_scheduler())
+
+    def test_promo_details_button_opens_without_error(self) -> None:
+        from streamlit.testing.v1 import AppTest
+
+        at = AppTest.from_file(str(config.PROJECT_ROOT / "app.py"), default_timeout=15).run()
+        at.session_state["authenticated"] = True
+        at.run()
+        at.sidebar.radio[0].set_value("live").run()
+        at.button(key="btn_promo_details_0").click().run()
+        self.assertFalse(at.exception, f"Erreur details promo: {at.exception}")
 
 
 if __name__ == "__main__":
