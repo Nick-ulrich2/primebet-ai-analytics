@@ -57,8 +57,8 @@ BRAND_CSS = """
   }
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"]:hover,
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-hovered] {
-    background-color: #fef3c7 !important;
-    border-color: #ffa400 !important;
+    background-color: #fdf2f5 !important;
+    border-color: #b10036 !important;
     transform: translateX(3px);
   }
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"]:hover p,
@@ -68,14 +68,14 @@ BRAND_CSS = """
   }
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected],
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"]:has(input:checked) {
-    background: linear-gradient(90deg, #fde68a 0%, #fffbeb 100%) !important;
-    border: 1.5px solid #ffa400 !important;
-    border-left: 4px solid #e73f38 !important;
-    box-shadow: 0 2px 6px rgba(255, 164, 0, 0.18) !important;
+    background: linear-gradient(90deg, #fce7ed 0%, #fff5f7 100%) !important;
+    border: 1.5px solid #b10036 !important;
+    border-left: 4px solid #b10036 !important;
+    box-shadow: 0 2px 6px rgba(177, 0, 54, 0.16) !important;
   }
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"][data-selected]:hover,
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"]:has(input:checked):hover {
-    background: linear-gradient(90deg, #fcd34d 0%, #fef3c7 100%) !important;
+    background: linear-gradient(90deg, #f9d5df 0%, #fce7ed 100%) !important;
   }
   section[data-testid="stSidebar"] label[data-testid="stRadioOption"] p {
     font-size: 0.94rem !important;
@@ -117,7 +117,7 @@ BRAND_CSS = """
   .pb-breadcrumb {
     font-size: 0.72rem;
     font-weight: 700;
-    color: #e73f38;
+    color: #b10036;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     margin-bottom: 0.15rem;
@@ -143,8 +143,8 @@ BRAND_CSS = """
     box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
   }
   .pb-kpi.ink { border-top: 3px solid #18181b; }
-  .pb-kpi.red { border-top: 3px solid #e73f38; }
-  .pb-kpi.amber { border-top: 3px solid #ffa400; }
+  .pb-kpi.red { border-top: 3px solid #b10036; }
+  .pb-kpi.amber { border-top: 3px solid #18181b; }
   .pb-kpi-label {
     font-size: 0.7rem;
     font-weight: 700;
@@ -193,8 +193,8 @@ BRAND_CSS = """
     50%  { transform: scale(1.06); box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }
     100% { transform: scale(1);    box-shadow: 0 0 0 0 rgba(22, 163, 74, 0); }
   }
-  .pb-pill.amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
-  .pb-pill.red { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+  .pb-pill.amber { background: #f4f4f5; color: #18181b; border-color: #d4d4d8; }
+  .pb-pill.red { background: #fdf2f5; color: #8a002a; border-color: #f5c2d1; }
   .pb-card {
     background: #ffffff;
     border: 1px solid #e4e4e7;
@@ -204,18 +204,18 @@ BRAND_CSS = """
     box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
   }
   .pb-card.highlight {
-    border: 1.5px solid #ffa400;
-    background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+    border: 1.5px solid #b10036;
+    background: linear-gradient(180deg, #fdf2f5 0%, #ffffff 100%);
   }
   .pb-card.vip {
-    border-top: 3px solid #e73f38;
+    border-top: 3px solid #b10036;
   }
   .pb-market-chip {
     font-size: 0.78rem;
     font-weight: 700;
-    color: #b45309;
-    background: #fffbeb;
-    border: 1px solid #fde68a;
+    color: #8a002a;
+    background: #fdf2f5;
+    border: 1px solid #f5c2d1;
     border-radius: 8px;
     padding: 0.45rem 0.7rem;
     text-align: center;
@@ -234,7 +234,7 @@ BRAND_CSS = """
 
 
 def inject_brand_css() -> None:
-    """Injecte la charte Brand Edition (#ffa400 / #e73f38 / #18181b) dans Streamlit."""
+    """Injecte la charte FlexBet Brand Edition (#b10036 / #18181b) dans Streamlit."""
     st.markdown(BRAND_CSS, unsafe_allow_html=True)
 
 

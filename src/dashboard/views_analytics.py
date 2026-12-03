@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 
 import altair as alt
@@ -44,17 +45,20 @@ def render_sign_in() -> None:
     with lang_col:
         render_language_switcher("signin")
     with center_col:
-        st.markdown("<div style='height: 1.5rem;'></div>", unsafe_allow_html=True)
+        st.markdown("<div style='height: 1.2rem;'></div>", unsafe_allow_html=True)
         if LOGO_PATH.exists():
-            _, img_col, _ = st.columns([1.2, 1, 1.2])
-            with img_col:
-                st.image(str(LOGO_PATH), width=130)
+            logo_b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
+            st.markdown(
+                f"<div style='display:flex; justify-content:center; margin-bottom:0.85rem;'>"
+                f"<img src='data:image/png;base64,{logo_b64}' style='width:380px; max-width:95%; height:auto;' alt='FlexBet Logo'/>"
+                f"</div>",
+                unsafe_allow_html=True,
+            )
 
         st.markdown(
             f"""
             <div style="text-align:center; margin-bottom: 0.9rem;">
               <h2 style="margin:0; font-weight:800; color:#18181b;">Primebet AI Analytics</h2>
-              <div style="font-size:0.85rem; color:#71717a;">{html.escape(t("signin_subtitle", lang=lang))}</div>
             </div>
             <div class="pb-market-chip">ZW · {html.escape(MARKET_NAME)}</div>
             """,
@@ -156,7 +160,7 @@ def render_executive_overview() -> None:
             str(summary["lift_badge"]),
             "red",
             "red",
-            "#b91c1c",
+            "#8a002a",
         )
     with c3:
         top_title = str(summary["top_seg_label"]).split(" ")[0]
@@ -166,7 +170,7 @@ def render_executive_overview() -> None:
             t("kpi_top_badge", lang=lang, lever=summary["active_lever"]),
             "amber",
             "amber",
-            "#b45309",
+            "#18181b",
         )
     with c4:
         render_kpi_card(
@@ -192,8 +196,8 @@ def render_executive_overview() -> None:
         t_crit = t("tier_crit", lang=lang)
         tier_rows = [
             {"Tier": t_low, "Observed Churn (%)": summary["low_rate"], "Color": "#16a34a"},
-            {"Tier": t_mod, "Observed Churn (%)": summary["mod_rate"], "Color": "#ffa400"},
-            {"Tier": t_crit, "Observed Churn (%)": summary["crit_rate"], "Color": "#e73f38"},
+            {"Tier": t_mod, "Observed Churn (%)": summary["mod_rate"], "Color": "#71717a"},
+            {"Tier": t_crit, "Observed Churn (%)": summary["crit_rate"], "Color": "#b10036"},
         ]
         tier_df = pd.DataFrame(tier_rows)
         y_max = max(52.0, float(summary["crit_rate"]) + 10.0)
@@ -232,7 +236,7 @@ def render_executive_overview() -> None:
         st.caption(t("live_data_caption", lang=lang, domain=MARKET_DOMAIN, ts=ts_clean))
         st.markdown(
             f"""
-            <div class="pb-card"><strong>{html.escape(str(primary_comp['name']))}</strong> <span class="pb-pill red" style="float:right;">{html.escape(t('matches_pill', lang=lang, count=int(primary_comp['count'])))}</span><br/><small style="color:#b45309;">{html.escape(str(primary_comp['subtitle']))}</small></div>
+            <div class="pb-card"><strong>{html.escape(str(primary_comp['name']))}</strong> <span class="pb-pill red" style="float:right;">{html.escape(t('matches_pill', lang=lang, count=int(primary_comp['count'])))}</span><br/><small style="color:#8a002a;">{html.escape(str(primary_comp['subtitle']))}</small></div>
             <div class="pb-card"><strong>{html.escape(str(secondary_comp['name']))}</strong> <span class="pb-pill" style="float:right;">{html.escape(t('matches_pill', lang=lang, count=int(secondary_comp['count'])))}</span><br/><small style="color:#71717a;">{html.escape(str(secondary_comp['subtitle']))}</small></div>
             <div class="pb-card"><strong>{html.escape(t('promos_title', lang=lang))}</strong> <span class="pb-pill" style="float:right;">{html.escape(t('promos_pill', lang=lang, count=int(summary['promotions_count'])))}</span><br/><small style="color:#71717a;">{html.escape(str(summary['promotions_subtitle']))}</small></div>
             <div class="pb-card"><strong>{html.escape(t('crash_title', lang=lang, currency=CURRENCY))}</strong> <span class="pb-pill amber" style="float:right;">{html.escape(t('crash_pill', lang=lang, count=int(summary['casino_count'])))}</span><br/><small style="color:#71717a;">{html.escape(str(summary['casino_subtitle']))}</small></div>
@@ -292,7 +296,7 @@ def render_player_personas() -> None:
                     "Segment:N",
                     scale=alt.Scale(
                         domain=domain_labels,
-                        range=["#18181b", "#ffa400", "#71717a", "#e73f38"],
+                        range=["#18181b", "#b10036", "#71717a", "#8a002a"],
                     ),
                 ),
                 tooltip=[

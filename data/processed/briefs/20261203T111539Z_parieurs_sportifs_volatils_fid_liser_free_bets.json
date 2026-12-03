@@ -1,0 +1,71 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-03T11:15:39.379653+00:00",
+    "model_used": "gemini-3.5-flash-lite",
+    "live_status": "live",
+    "scraped_at_utc": "2026-12-03T07:15:16.228334+00:00",
+    "estimated_input_tokens": 853,
+    "from_cache": false
+  },
+  "brief": {
+    "brief_title": "Retention Campaign Brief: Volatile Sports Bettors",
+    "target_segment": "Parieurs Sportifs Volatils (À Fidéliser)",
+    "eligible_critical_players": 441,
+    "responsible_gambling_excluded_count": 63,
+    "recommended_lever": "Free Bets",
+    "campaign_objective": "Re-engage volatile high-priority churn risk players targeting 43.0% actual churn baseline reduction in USD currency",
+    "free_bet_mechanics": [
+      "Minimum stake of 1 USD per bet qualifying for Friday Bonus or Cashback mechanics",
+      "Maximum free bet cap of 100 USD matching weekly deposits",
+      "Free bet valid for use on Premier League and UEFA Champions League fixtures listed in live market data"
+    ],
+    "local_payment_integration": [
+      "Facilitate seamless deposit and withdrawal transactions using SmilePay channels: EcoCash, OneMoney, InnBucks, and Omari in USD",
+      "Monitor payment gateway performance closely to mitigate payment_failures flagged as a top churn factor",
+      "Ensure promotional payouts align with local SmilePay limits and currency requirements"
+    ],
+    "operational_instructions": [
+      "Extract the segment list of 441 eligible critical players from the CRM database",
+      "Strictly filter out and exclude all 63 players flagged for Responsible Gambling",
+      "Prepare communication assets highlighting upcoming Premier League matches such as Tottenham Hotspur vs Fulham FC and Chelsea FC vs Liverpool FC",
+      "Instruct the marketing team to review campaign segmentation criteria manually; no automated sending permitted"
+    ],
+    "compliance_guardrails": [
+      "Strictly exclude every player flagged under Responsible Gambling protocols from all promotional Free Bet targeting",
+      "Treat churn risk score as a prioritization index rather than an individual probability",
+      "Maintain strict adherence to USD currency standards and local Zimbabwean regulatory frameworks"
+    ],
+    "featured_matches": [
+      {
+        "match_label": "Tottenham Hotspur vs Fulham FC",
+        "competition": "Premier League",
+        "kickoff_time_utc": "2026-12-03T20:00:00+00:00",
+        "suggested_odds_angle": "1: 1.81, X: 3.7, 2: 4.6",
+        "promo_hook": "Use your Free Bet on Tottenham to bounce back and secure your winnings!"
+      },
+      {
+        "match_label": "Chelsea FC vs Liverpool FC",
+        "competition": "Premier League",
+        "kickoff_time_utc": "2026-12-05T12:30:00+00:00",
+        "suggested_odds_angle": "1: 3.25, X: 3.8, 2: 2.08",
+        "promo_hook": "Maximize high-value clashes with our Friday Bonus and Cashback features!"
+      },
+      {
+        "match_label": "Viking FK vs Feyenoord Rotterdam",
+        "competition": "UEFA Champions League",
+        "kickoff_time_utc": "2026-12-08T17:45:00+00:00",
+        "suggested_odds_angle": "1: 2.65, X: 3.95, 2: 2.39",
+        "promo_hook": "Bring excitement to European nights with accumulator boosts and free bets."
+      }
+    ],
+    "kpis": {
+      "primary_metric": "Re-engagement and retention rate of volatile sports bettors",
+      "target_horizon_days": 30,
+      "success_criteria": [
+        "Successful campaign deployment to 441 eligible players while maintaining 0% inclusion of restricted RG profiles",
+        "Reduction in churn rate below the 43.0% baseline for the targeted cohort",
+        "Improvement in payment success rates across EcoCash, OneMoney, InnBucks, and Omari channels"
+      ]
+    }
+  }
+}

@@ -27,9 +27,9 @@ from src.ai_strategist.schemas import MarketingBrief
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_LOGO_PATH = PROJECT_ROOT / "assets" / "logo.png"
 
-BRAND_NAVY = colors.HexColor("#0c2331")
-BRAND_EMERALD = colors.HexColor("#0f766e")
-BRAND_LIGHT_BG = colors.HexColor("#f3f6f8")
+BRAND_NAVY = colors.HexColor("#18181b")
+BRAND_EMERALD = colors.HexColor("#b10036")
+BRAND_LIGHT_BG = colors.HexColor("#fdf2f5")
 BRAND_BORDER = colors.HexColor("#cbd5e1")
 TEXT_DARK = colors.HexColor("#1e293b")
 TEXT_MUTED = colors.HexColor("#475569")

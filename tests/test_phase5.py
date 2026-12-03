@@ -38,8 +38,8 @@ class TestPhase5Dashboard(unittest.TestCase):
             config.LOCAL_PAYMENTS, ["EcoCash", "OneMoney", "InnBucks", "Omari"]
         )
         self.assertTrue(config.LOGO_PATH.exists())
-        self.assertEqual(config.BRAND_COLORS["amber"], "#ffa400")
-        self.assertEqual(config.BRAND_COLORS["red"], "#e73f38")
+        self.assertEqual(config.BRAND_COLORS["amber"], "#18181b")
+        self.assertEqual(config.BRAND_COLORS["red"], "#b10036")
 
     def test_csv_formula_injection_sanitization(self) -> None:
         raw_df = pd.DataFrame(

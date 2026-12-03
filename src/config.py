@@ -28,22 +28,22 @@ BONUS_COMPETITION = "UEFA Champions League"
 RETRAINING_CADENCE = "Monthly"
 DEFAULT_LEVER = "Free Bets"
 
-# Palette officielle extraite du logo Primebet (Brand Edition)
+# Palette officielle extraite du logo FlexBet (#b10036 / #18181b)
 BRAND_COLORS = {
-    "amber": "#ffa400",
-    "amber_dark": "#b45309",
-    "amber_soft": "#fffbeb",
-    "red": "#e73f38",
-    "red_dark": "#b91c1c",
-    "red_soft": "#fef2f2",
+    "amber": "#18181b",
+    "amber_dark": "#8a002a",
+    "amber_soft": "#fdf2f5",
+    "red": "#b10036",
+    "red_dark": "#8a002a",
+    "red_soft": "#fdf2f5",
     "ink": "#18181b",
     "muted": "#52525b",
     "bg": "#fafaf9",
     "surface": "#ffffff",
     "border": "#e4e4e7",
     "risk_low": "#16a34a",
-    "risk_moderate": "#ffa400",
-    "risk_critical": "#e73f38",
+    "risk_moderate": "#71717a",
+    "risk_critical": "#b10036",
 }
 
 # Correspondances d'affichage anglais pour la direction marketing

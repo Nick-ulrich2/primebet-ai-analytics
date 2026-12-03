@@ -391,7 +391,7 @@ def render_conversion_optimization() -> None:
         st.markdown(
             f"""
             <div class="pb-card" style="background:#18181b; color:#fff; text-align:center;">
-              <small style="color:#ffa400; font-weight:700;">STAGE 01</small>
+              <small style="color:#f5c2d1; font-weight:700;">STAGE 01</small>
               <h3 style="margin:0.3rem 0; color:#fff;">{html.escape(t('conv_reg', lang=lang))}</h3>
               <small style="color:#d4d4d8;">{html.escape(t('conv_s1_sub', lang=lang, domain=MARKET_DOMAIN))}</small>
             </div>
@@ -401,10 +401,10 @@ def render_conversion_optimization() -> None:
     with s2:
         st.markdown(
             f"""
-            <div class="pb-card" style="background:linear-gradient(135deg,#ffa400 0%,#e73f38 100%); color:#fff; text-align:center;">
+            <div class="pb-card" style="background:linear-gradient(135deg,#18181b 0%,#b10036 100%); color:#fff; text-align:center;">
               <small style="font-weight:700;">STAGE 02</small>
               <h3 style="margin:0.3rem 0; color:#fff;">{html.escape(t('conv_s2_title', lang=lang))}</h3>
-              <small style="color:#fffbeb;">{' · '.join(LOCAL_PAYMENTS)} ({CURRENCY})</small>
+              <small style="color:#fdf2f5;">{' · '.join(LOCAL_PAYMENTS)} ({CURRENCY})</small>
             </div>
             """,
             unsafe_allow_html=True,
@@ -412,8 +412,8 @@ def render_conversion_optimization() -> None:
     with s3:
         st.markdown(
             f"""
-            <div class="pb-card" style="background:#fffbeb; border:2px dashed #e73f38; text-align:center;">
-              <small style="color:#e73f38; font-weight:700;">STAGE 03</small>
+            <div class="pb-card" style="background:#fdf2f5; border:2px dashed #b10036; text-align:center;">
+              <small style="color:#b10036; font-weight:700;">STAGE 03</small>
               <h3 style="margin:0.3rem 0; color:#18181b;">{html.escape(t('conv_s3_title', lang=lang))}</h3>
               <small style="color:#52525b;">{PRIORITY_COMPETITION} · {BONUS_COMPETITION} · Crash ($0.10+)</small>
             </div>

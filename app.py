@@ -66,7 +66,7 @@ def main() -> None:
             logo_b64 = base64.b64encode(LOGO_PATH.read_bytes()).decode("ascii")
             st.markdown(
                 f"<div style='display:flex; justify-content:center; margin-bottom:0.5rem;'>"
-                f"<img src='data:image/png;base64,{logo_b64}' style='width:110px; height:auto;' alt='Primebet Logo'/>"
+                f"<img src='data:image/png;base64,{logo_b64}' style='width:175px; max-width:85%; height:auto;' alt='Primebet Logo'/>"
                 f"</div>",
                 unsafe_allow_html=True,
             )
@@ -74,7 +74,7 @@ def main() -> None:
             f"""
             <div style="text-align:center; margin-bottom:0.6rem;">
               <strong style="font-size:1.05rem; color:#18181b;">Primebet AI</strong><br/>
-              <small style="color:#e73f38; font-weight:700;">{html.escape(t("sidebar_subtitle", lang=lang))}</small>
+              <small style="color:#b10036; font-weight:700;">{html.escape(t("sidebar_subtitle", lang=lang))}</small>
             </div>
             """,
             unsafe_allow_html=True,
