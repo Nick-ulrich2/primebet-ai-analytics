@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-02T10:14:16.609077+00:00",
+    "model_used": "gemini-3.5-flash-lite",
+    "live_status": "live",
+    "scraped_at_utc": "2026-12-02T10:10:37.550382+00:00",
+    "estimated_input_tokens": 855,
+    "from_cache": false
+  },
+  "brief": {
+    "brief_title": "Retention Campaign Brief: Volatile Sports Bettors (Critical Priority Tier)",
+    "target_segment": "Parieurs Sportifs Volatils (À Fidéliser)",
+    "eligible_critical_players": 441,
+    "responsible_gambling_excluded_count": 63,
+    "recommended_lever": "Free Bets",
+    "campaign_objective": "Re-engage the 441 critical-priority volatile sports bettors (representing a tier with 43.0% observed churn risk) to stabilize activity within a 7-day window.",
+    "free_bet_mechanics": [
+      "Minimum stake of 1 USD aligned with Friday Bonus and Cashback promotional structures.",
+      "Targeted free bet matching qualifying stakes up to a cap of 100 USD in accordance with active Friday Bonus rules.",
+      "Valid exclusively for upcoming Premier League and UEFA Champions League fixtures listed in the live feed."
+    ],
+    "local_payment_integration": [
+      "Ensure smooth transactions for qualifying deposits and subsequent payouts using Primebet Zimbabwe local SmilePay channels: EcoCash, OneMoney, InnBucks, and Omari.",
+      "Address payment failure friction points by guiding players toward instant local mobile wallet funding options."
+    ],
+    "operational_instructions": [
+      "Extract the segment list of 441 eligible volatile players, ensuring strict removal of the 63 players flagged for Responsible Gambling.",
+      "Prepare communication assets featuring Premier League matches such as Chelsea FC vs Crystal Palace and Liverpool FC vs Sunderland AFC.",
+      "Brief customer support and VIP desk regarding local SmilePay deposit channels (EcoCash, OneMoney, InnBucks, Omari) to minimize transaction failures.",
+      "Monitor campaign engagement manually; do not activate any automated sending pipelines."
+    ],
+    "compliance_guardrails": [
+      "Strictly exclude all 63 players flagged for Responsible Gambling from receiving any promotional Free Bet offers.",
+      "Adhere to budget caps and ensure transparent communication of terms in USD across all campaign channels."
+    ],
+    "featured_matches": [
+      {
+        "match_label": "Chelsea FC vs Crystal Palace",
+        "competition": "Premier League",
+        "kickoff_time_utc": "2026-12-02T19:30:00+00:00",
+        "suggested_odds_angle": "1: 1.65, X: 4.5, 2: 5",
+        "promo_hook": "Back Chelsea at home in the Premier League using your Free Bet for maximum value."
+      },
+      {
+        "match_label": "Liverpool FC vs Sunderland AFC",
+        "competition": "Premier League",
+        "kickoff_time_utc": "2026-12-02T19:30:00+00:00",
+        "suggested_odds_angle": "1: 1.32, X: 6, 2: 9.6",
+        "promo_hook": "Leverage your Free Bet on Liverpool to secure returns on a strong Premier League favorite."
+      },
+      {
+        "match_label": "Viking FK vs Feyenoord Rotterdam",
+        "competition": "UEFA Champions League",
+        "kickoff_time_utc": "2026-12-08T17:45:00+00:00",
+        "suggested_odds_angle": "1: 2.7, X: 3.95, 2: 2.34",
+        "promo_hook": "Take advantage of competitive European odds in the UEFA Champions League with your promotional stake."
+      }
+    ],
+    "kpis": {
+      "primary_metric": "Reactivation and retention rate among targeted critical volatile sports bettors",
+      "target_horizon_days": 7,
+      "success_criteria": [
+        "Successful outreach to all 441 eligible non-excluded players without violating RG rules",
+        "Reduction in payment failure friction via local SmilePay channels",
+        "Positive participation rate in featured Premier League and UEFA Champions League Free Bet markets"
+      ]
+    }
+  }
+}

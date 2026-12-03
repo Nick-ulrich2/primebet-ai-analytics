@@ -1,9 +1,11 @@
 from __future__ import annotations
 
+import argparse
 import json
 import logging
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -49,6 +51,7 @@ def run_live_scrape(timeout: int = 90) -> dict:
         summary = _read_context_summary()
         return {
             "ok": False,
+            "is_live": False,
             "returncode": None,
             "status": summary["status"],
             "counts": summary["counts"],
@@ -68,10 +71,32 @@ def run_live_scrape(timeout: int = 90) -> dict:
     else:
         logger.info("Collecte réussie : %s", summary["counts"])
 
-    return {"ok": ok, "returncode": result.returncode, "status": summary["status"], "counts": summary["counts"], "scraped_at_utc": summary["scraped_at_utc"], "stderr_tail": (result.stderr or "")[-500:]}
+    return {
+        "ok": ok,
+        "is_live": summary["status"] == "live",
+        "returncode": result.returncode,
+        "status": summary["status"],
+        "counts": summary["counts"],
+        "scraped_at_utc": summary["scraped_at_utc"],
+        "error": None if ok else f"Collecte échouée (code={result.returncode}, status={summary['status']})",
+        "stderr_tail": (result.stderr or "")[-500:],
+    }
 
 
 if __name__ == "__main__":
-    outcome = run_live_scrape()
-    print(json.dumps(outcome, indent=2, ensure_ascii=False))
-    sys.exit(0 if outcome["ok"] else 1)
+    parser = argparse.ArgumentParser(description="Primebet Live Market Collector")
+    parser.add_argument("--loop", action="store_true", help="Exécute la collecte en continu en tâche de fond.")
+    parser.add_argument("--interval-hours", type=float, default=6.0, help="Intervalle entre deux collectes en mode --loop.")
+    args = parser.parse_args()
+
+    if not args.loop:
+        outcome = run_live_scrape()
+        print(json.dumps(outcome, indent=2, ensure_ascii=False))
+        sys.exit(0 if outcome["ok"] else 1)
+
+    sleep_seconds = max(60, int(args.interval_hours * 3600))
+    logger.info("Mode tâche de fond démarré (intervalle: %.1fh).", args.interval_hours)
+    while True:
+        outcome = run_live_scrape()
+        logger.info("Cycle collecte terminé: ok=%s status=%s", outcome["ok"], outcome["status"])
+        time.sleep(sleep_seconds)
